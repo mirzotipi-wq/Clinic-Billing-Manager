@@ -2,7 +2,9 @@
 
 Clinic Billing Manager is a portfolio project for the clinic receptionist who needs to know which invoices are paid, partially paid or still awaiting a match. Development uses fictional clinic, invoice and payment data.
 
-**Current milestone:** the repository has a runnable React workbench, an ASP.NET Core API with liveness and SQL Server readiness checks, and a recorded 12-role development workflow. The first billing milestone is a repeatable payment import. See the [development roadmap](docs/roadmap.md).
+The payment workbench records fictional CAD payments in SQL Server. A receptionist can apply a payment to an invoice, see its remaining balance, or leave the money unmatched until staff select an invoice and record a reason. Replaying the same provider record returns the existing payment. Reusing its reference with different details reports a conflict.
+
+This is a single-clinic, local development app for fictional data. Staff sign-in, permissions and audit history are future milestones. See the [billing contract](docs/payment-import.md) and [roadmap](docs/roadmap.md).
 
 ## Run the development stack
 
@@ -13,7 +15,15 @@ test -e .env || (umask 077 && python3 -c 'import secrets; print("CLINIC_SQL_PASS
 docker compose up --build -d
 ```
 
-Open **http://localhost:5173**. The web workbench reads `/api/health` through the same origin. Open **http://localhost:5173/api/ready** for the API's SQL Server readiness result. The database initialization job creates the development database before the API starts. Run `docker compose down` to stop the stack and retain its data. The Compose database administrator and locally trusted SQL certificate are scoped to this loopback-only development setup.
+Open **http://localhost:5173**. Compose creates the development database and applies the EF Core migration, which adds five fictional invoices. To stop the stack and keep your payments, run `docker compose down`. The services publish only to the loopback interface.
+
+### Try a payment on a fresh database
+
+1. Enter `DEMO-060` as the provider reference and `60.00` as the amount. Select `INV-100` and click **Import payment**. Its outstanding balance drops from **$100.00 to $40.00**.
+2. Click **Import payment** again with the same inputs. The workbench reports **Already imported**. The register still has one payment and the invoice still shows **$40.00**.
+3. Enter `DEMO-075` and `75.00`, select **Leave unmatched**, and import it. In the payment register, choose **Match**, select `INV-075-B`, enter a fictional reason, and confirm. That invoice now shows **$0.00**. The other $75 invoice keeps its original balance.
+
+Open **http://localhost:5173/health** for service health or **http://localhost:5173/api/ready** for database readiness.
 
 ### Edit with hot reload
 
@@ -29,7 +39,7 @@ npm ci
 npm run dev
 ```
 
-Vite serves the web client at **http://localhost:5173** and forwards API calls to **http://127.0.0.1:5050**. You can work on these two processes without SQL Server. For database-backed work, configure `ConnectionStrings__ClinicBilling` with a connection string to an existing development database. Keep credentials outside git.
+Vite serves the web client at **http://localhost:5173** and forwards API calls to **http://127.0.0.1:5050**. You can work on these two processes without SQL Server. For billing, configure `ConnectionStrings__ClinicBilling` with a connection string to a dedicated fictional development database and set `Billing__MigrateOnStartup=true` to apply the migration at startup. Keep credentials outside git.
 
 | Request | Response |
 | --- | --- |
@@ -50,7 +60,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-On Linux, Playwright may need `npx playwright install --with-deps chromium`. GitHub Actions checks the handoff chain, API tests, web build, browser scenarios and a Compose smoke test that reaches SQL Server through the web origin. See [Development checks](.github/workflows/ci.yml).
+On Linux, Playwright may need `npx playwright install --with-deps chromium`. GitHub Actions builds both applications, checks the handoff history, and runs the browser and API tests. Its disposable Compose job exercises concurrent payments against SQL Server, restarts the API, reads the stored balances, and runs a Chromium import and manual match against the same database. See [Development checks](.github/workflows/ci.yml).
 
 ## Work with the agents
 
