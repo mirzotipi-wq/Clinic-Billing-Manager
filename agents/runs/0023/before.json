@@ -1,0 +1,14 @@
+{
+  "role": "11-delivery",
+  "objective": "Publish reviewable delivery evidence and the completed staff-access API documentation without changing the verified application.",
+  "baseline": "Quality run0022 independently verified Actions47475533325 at published head b7e86756ecf1583daa3ddd0fb19c80e9c7c2ebe4. Its tested tree c566bab4eba9a581465f130755e30856a09f6ba8 passed all four CI jobs: 88 API tests, 14 mocked browser cases, 25 Python tests, one executed SQL upgrade case and one live browser scenario. README setup and credential-preservation instructions are implemented; the original billing contract still needs authentication context.",
+  "plan": [
+    "Agent11 owns docs/verification-staff-access.md, the README evidence link and bounded authentication/audit additions to docs/payment-import.md. Inspect clean-start and existing-volume setup instructions against their implementation and retain fictional local-demo limits.",
+    "Root owns docs/commit-provenance.json and publication, mapping immutable local commit references to canonical published commits. Wait for that file and include its observed evidence in the outcome. No runtime or CI behavior changes are planned."
+  ],
+  "acceptance": [
+    "The delivery evidence identifies the exact successful CI run, published head, reviewed tree and actual test counts; it distinguishes the normal API SQL skip from the dedicated SQL execution.",
+    "The billing contract documents authenticated reads, receptionist writes, antiforgery failures and protected audit reads without changing monetary semantics.",
+    "Application, test, setup and CI source paths remain unchanged from the reviewed tree; documentation links, whitespace and handoff history validate."
+  ]
+}
