@@ -1,0 +1,16 @@
+{
+  "result": "The integrated staff-attribution milestone passes all four hosted gates on the reviewed source tree. Live staff-attribution browser scenarios increased from zero in run0012 to one passing SQL-backed scenario, while all five original billing outcomes remain verified.",
+  "changes": [
+    "Independent quality review bound GitHub Actions47475533325 to published head b7e86756ecf1583daa3ddd0fb19c80e9c7c2ebe4 and checked its actual job logs. No additional application change was needed in this run; the earlier quality contribution supplies the real browser and isolated SQL upgrade/rollback checks."
+  ],
+  "checks": [
+    "https://github.com/mirzotipi-wq/Clinic-Billing-Manager/actions/runs/47475533325 completed success for all four jobs. The published head and tested PR merge75700e190c2a4163c40b624f79d33ebf25fde955 both have tree c566bab4eba9a581465f130755e30856a09f6ba8, identical to the locally reviewed run0022 prework tree.",
+    "Hosted API build completed with zero warnings/errors; dotnet test passed88, failed0, skipped1. The skipped test is the explicitly gated SQL upgrade case, which separately executed in the SQL stack job with passed1, failed0, skipped0, proving legacy preservation, different-receptionist replay invariance and allocation rollback when audit insertion fails.",
+    "Hosted web production build and all14 mocked Chromium checks passed; handoff verification accepted22 runs and the Python workflow/setup suite passed25 tests.",
+    "The SQL stack ran payment_smoke.py with real staff sessions: anonymous401, reviewer403, missing/invalid CSRF rejection, actor-spoof resistance, concurrent imports and manual matches, conflict rollback and original audit preservation all passed. Restart verification confirmed all five invoice balances, six payment records and the exact saved actor/timestamp/reason.",
+    "The real Chromium-to-SQL scenario passed1 in3.0s: receptionist sign-in, balances40.00 to38.75 to38.00, attributed manual matching, replay/reload invariance, reviewer sign-in/history, and direct reviewer/anonymous denials with unchanged snapshots. The routine service-log check for matching details and configured passwords also passed."
+  ],
+  "learning": "A locally skipped SQL test is not evidence of database behavior. Binding the reviewed tree to the actual hosted merge tree and reading the dedicated SQL job's one-pass/zero-skip result establishes upgrade, transaction and staff-workflow evidence without conflating it with mocked UI checks.",
+  "next_role": "11-delivery",
+  "next_prompt": "Begin run0023 and preserve the verified application tree from Actions47475533325/published head b7e86756ecf1583daa3ddd0fb19c80e9c7c2ebe4. Verify the fresh-start and existing-volume setup instructions, update README/roadmap with accurate completed staff-attribution status and the hosted evidence, and retain the local fictional-data limitations and remaining account-management work. Coordinate root publication while keeping separate prework commits and immutable historical records. Pass retrospective the measured zero-to-one live staff-attribution improvement and the full88 API,14 mocked browser,25 Python,1 actual SQL upgrade and1 actual live browser results; do not count the API job's SQL skip as execution."
+}
