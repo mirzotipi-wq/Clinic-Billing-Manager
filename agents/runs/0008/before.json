@@ -1,0 +1,11 @@
+{
+  "role": "08-accessibility",
+  "objective": "Verify keyboard use, narrow screens and recovery",
+  "baseline": "The UI supports the workflows; accessibility saw a 64-character reference expand a 320px page to 759px during frontend work and helped correct its wrapping.",
+  "plan": [
+    "Accessibility independently exercises the corrected form in Chromium and delivers its disjoint regression tests. Security begins a read-only review of the connected application and configuration."
+  ],
+  "acceptance": [
+    "At 320px a user can match an unidentified payment with the keyboard, see the correct balance, retry failed reads and replay imports without losing context."
+  ]
+}
