@@ -9,6 +9,29 @@ internal sealed class ClinicBillingDbContext(DbContextOptions<ClinicBillingDbCon
 {
     public DbSet<Invoice> Invoices => Set<Invoice>();
     public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<StaffUser> StaffUsers => Set<StaffUser>();
+    public DbSet<MatchAudit> MatchAudits => Set<MatchAudit>();
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        RejectAuditRewrites();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default)
+    {
+        RejectAuditRewrites();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    private void RejectAuditRewrites()
+    {
+        ChangeTracker.DetectChanges();
+        if (ChangeTracker.Entries<MatchAudit>().Any(entry =>
+            entry.State is EntityState.Modified or EntityState.Deleted))
+            throw new InvalidOperationException("Recorded match audits cannot be changed or deleted.");
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -43,6 +66,47 @@ internal sealed class ClinicBillingDbContext(DbContextOptions<ClinicBillingDbCon
                 "([OriginalInvoiceReference] IS NULL AND [InvoiceReference] IS NULL AND [MatchReason] IS NULL) OR " +
                 "([OriginalInvoiceReference] IS NOT NULL AND [InvoiceReference] IS NOT NULL AND [InvoiceReference] = [OriginalInvoiceReference] AND [MatchReason] IS NULL) OR " +
                 "([OriginalInvoiceReference] IS NULL AND [InvoiceReference] IS NOT NULL AND [MatchReason] IS NOT NULL AND LEN(LTRIM(RTRIM([MatchReason]))) > 0)");
+        });
+
+        var staff = modelBuilder.Entity<StaffUser>();
+        staff.HasKey(user => user.Id);
+        ConfigureReference(staff.Property(user => user.Id));
+        staff.Property(user => user.Username).HasMaxLength(64);
+        staff.Property(user => user.NormalizedUsername).HasMaxLength(64)
+            .UseCollation("Latin1_General_100_BIN2");
+        staff.Property(user => user.DisplayName).HasMaxLength(100);
+        staff.Property(user => user.Role).HasMaxLength(32).IsUnicode(false)
+            .UseCollation("Latin1_General_100_BIN2");
+        staff.Property(user => user.PasswordHash).HasMaxLength(512).IsUnicode(false);
+        staff.HasIndex(user => user.NormalizedUsername).IsUnique();
+        staff.ToTable("StaffUsers", table =>
+        {
+            table.HasCheckConstraint("CK_StaffUsers_Id", ReferenceCheck("Id"));
+            table.HasCheckConstraint("CK_StaffUsers_Role", "[Role] IN ('receptionist', 'reviewer')");
+            table.HasCheckConstraint("CK_StaffUsers_RequiredText",
+                "LEN(LTRIM(RTRIM([Username]))) > 0 AND LEN(LTRIM(RTRIM([NormalizedUsername]))) > 0 AND " +
+                "LEN(LTRIM(RTRIM([DisplayName]))) > 0 AND LEN(LTRIM(RTRIM([PasswordHash]))) > 0");
+        });
+
+        var audits = modelBuilder.Entity<MatchAudit>();
+        audits.HasKey(audit => audit.ProviderReference);
+        ConfigureReference(audits.Property(audit => audit.ProviderReference));
+        ConfigureReference(audits.Property(audit => audit.InvoiceReference));
+        ConfigureReference(audits.Property(audit => audit.ActorId));
+        audits.Property(audit => audit.ActorDisplayName).HasMaxLength(100);
+        audits.Property(audit => audit.MatchedAtUtc).HasColumnType("datetimeoffset(7)");
+        audits.Property(audit => audit.Reason).HasMaxLength(240);
+        audits.HasOne<Payment>().WithOne().HasForeignKey<MatchAudit>(audit => audit.ProviderReference)
+            .OnDelete(DeleteBehavior.NoAction);
+        audits.HasOne<Invoice>().WithMany().HasForeignKey(audit => audit.InvoiceReference)
+            .OnDelete(DeleteBehavior.NoAction);
+        audits.HasOne<StaffUser>().WithMany().HasForeignKey(audit => audit.ActorId)
+            .OnDelete(DeleteBehavior.NoAction);
+        audits.ToTable("MatchAudits", table =>
+        {
+            table.HasCheckConstraint("CK_MatchAudits_RequiredText",
+                "LEN(LTRIM(RTRIM([ActorDisplayName]))) > 0 AND LEN(LTRIM(RTRIM([Reason]))) > 0");
+            table.HasCheckConstraint("CK_MatchAudits_Utc", "DATEPART(TZOFFSET, [MatchedAtUtc]) = 0");
         });
     }
 
