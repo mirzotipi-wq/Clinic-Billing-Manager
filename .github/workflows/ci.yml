@@ -1,0 +1,87 @@
+name: Development checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  handoffs:
+    name: Agent records and runner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify the handoff chain
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]]; then
+            BASE=$(git merge-base "$BASE" HEAD)
+            python tools/agentflow.py check --base "$BASE"
+          else
+            python tools/agentflow.py check
+          fi
+      - run: python -m unittest discover -s tests/workflow -v
+
+  api:
+    name: Build and test the API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore ClinicBilling.sln
+      - run: dotnet build ClinicBilling.sln --configuration Release --no-restore
+      - run: dotnet test ClinicBilling.sln --configuration Release --no-build
+
+  web:
+    name: Build and test the web client
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+  stack:
+    name: Web to SQL Server smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the development stack
+        run: |
+          export CLINIC_SQL_PASSWORD="Ci1_$(openssl rand -hex 20)"
+          echo "::add-mask::$CLINIC_SQL_PASSWORD"
+          echo "CLINIC_SQL_PASSWORD=$CLINIC_SQL_PASSWORD" >> "$GITHUB_ENV"
+          docker compose up --build -d
+      - name: Verify the delivered web page and API through the web origin
+        run: |
+          curl -fsS --retry 45 --retry-all-errors --retry-delay 2 http://127.0.0.1:5173/ -o "$RUNNER_TEMP/clinic-index.html"
+          grep -Fq 'Clinic Billing Manager' "$RUNNER_TEMP/clinic-index.html"
+          curl -fsS --retry 45 --retry-all-errors --retry-delay 2 http://127.0.0.1:5173/api/health | jq -e '.status == "ok"'
+          curl -fsS --retry 45 --retry-all-errors --retry-delay 2 http://127.0.0.1:5173/api/ready | jq -e '.status == "ready"'
+      - if: failure()
+        run: docker compose ps --all && docker compose logs --tail 60 db-init api web
+      - if: always()
+        run: docker compose down --volumes

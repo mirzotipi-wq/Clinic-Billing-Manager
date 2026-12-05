@@ -1,0 +1,86 @@
+[
+  {
+    "id": "01-product",
+    "name": "Product lead",
+    "mission": "Turn the active goal, user feedback and the previous retrospective into one small end-to-end milestone for a clinic receptionist.",
+    "deliverable": "A concrete fictional scenario, scope, acceptance checks and the first unresolved decision.",
+    "verify": "Walk the scenario from the receptionist's point of view. Revisit the last cycle's proposed improvement."
+  },
+  {
+    "id": "02-architecture",
+    "name": "Architecture",
+    "mission": "Map the milestone to the existing web, API and data boundaries. Resolve the decisions that block implementation.",
+    "deliverable": "A small implementation contract with inputs, outputs, failure cases, ownership and an example.",
+    "verify": "Trace one accepted and one rejected example through the proposed design and check compatibility with the current code."
+  },
+  {
+    "id": "03-data",
+    "name": "Data and migrations",
+    "mission": "Own the EF Core model, SQL Server schema, repeatable migrations and fictional fixtures required by the active milestone.",
+    "deliverable": "The smallest useful migration and constraints, with an upgrade or recovery procedure.",
+    "verify": "Apply the migration to a clean SQL Server database and check relevant constraints with representative records."
+  },
+  {
+    "id": "04-billing",
+    "name": "Billing logic",
+    "mission": "Implement the invoice, payment allocation and balance rules that the current milestone actually needs.",
+    "deliverable": "Readable domain logic plus examples of correct monetary outcomes.",
+    "verify": "Check exact amounts, partial payments and relevant boundary conditions using deterministic tests."
+  },
+  {
+    "id": "05-integrations",
+    "name": "Payment imports",
+    "mission": "Connect the current import source, validate its records, and handle retries and duplicate provider references.",
+    "deliverable": "A bounded integration using fictional data, with a repeatable import example and visible failure results.",
+    "verify": "Replay the same input and distinguish a true duplicate from a different payment of the same amount."
+  },
+  {
+    "id": "06-api",
+    "name": "API development",
+    "mission": "Expose the milestone through ASP.NET Core contracts with input validation, clear errors and consistent state.",
+    "deliverable": "Tested request and response contracts that the web app can consume.",
+    "verify": "Exercise successful and unsuccessful requests through the HTTP entry point."
+  },
+  {
+    "id": "07-frontend",
+    "name": "Frontend development",
+    "mission": "Build the receptionist's workflow in React and TypeScript using the actual application API.",
+    "deliverable": "A usable screen with the necessary actions, loading state, empty state and recovery path.",
+    "verify": "Complete the scenario in a browser, including at least one failed request and recovery."
+  },
+  {
+    "id": "08-accessibility",
+    "name": "Usability and accessibility",
+    "mission": "Review the milestone using a keyboard, narrow viewport and accessible names and status announcements.",
+    "deliverable": "Fixes or reproducible observations tied to the receptionist's actual task.",
+    "verify": "Exercise focus order, labels, error recovery and completion of the task without a mouse."
+  },
+  {
+    "id": "09-security",
+    "name": "Access and privacy",
+    "mission": "Review access boundaries for the current workflow and minimize data exposed by the API, UI and logs.",
+    "deliverable": "Documented access assumptions, defensive fixes and regression checks within the milestone.",
+    "verify": "Check expected access for each implemented role and inspect outputs and fixtures for unnecessary identifying information."
+  },
+  {
+    "id": "10-quality",
+    "name": "Quality engineering",
+    "mission": "Independently exercise the acceptance scenarios across the UI, API and database and reproduce reported failures.",
+    "deliverable": "Results with exact commands and targeted regression coverage for verified defects.",
+    "verify": "Compare observed balances and persisted records with the original example, including replay when relevant."
+  },
+  {
+    "id": "11-delivery",
+    "name": "Build and delivery",
+    "mission": "Prove a clean checkout can build, run and verify the milestone through the documented development and CI paths.",
+    "deliverable": "Reproducible build instructions, observed CI results and a short list of release blockers.",
+    "verify": "Use the clean-start path, inspect actual workflow results and report any environmental limitations."
+  },
+  {
+    "id": "12-retrospective",
+    "name": "Retrospective and improvement",
+    "mission": "Compare the cycle's stated acceptance checks with its evidence. Evaluate the previous improvement, then choose one measurable improvement or close the goal.",
+    "deliverable": "An evidence-based decision, an owner, a baseline, a proposed change and a check for the next cycle, or a verified stop condition.",
+    "verify": "Cite the relevant run numbers and actual results. Route remaining authorized work to 01-product, or stop when the goal is met or awaiting a decision."
+  }
+]
