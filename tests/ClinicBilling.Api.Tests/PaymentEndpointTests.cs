@@ -27,6 +27,29 @@ public sealed class PaymentEndpointTests(WebApplicationFactory<Program> factory)
     }
 
     [Theory]
+    [InlineData("application/x-www-form-urlencoded")]
+    [InlineData("text/plain")]
+    public async Task PaymentImportRequiresJson(string contentType)
+    {
+        using var client = factory.CreateClient();
+        using var body = new StringContent("providerReference=PAY&amountCents=1", Encoding.UTF8, contentType);
+        using var response = await client.PostAsync("/api/payments/import", body);
+        await AssertError(response, HttpStatusCode.UnsupportedMediaType, "invalid_request");
+    }
+
+    [Fact]
+    public async Task PaymentImportDoesNotGrantCrossOriginBrowserAccess()
+    {
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Options, "/api/payments/import");
+        request.Headers.Add("Origin", "https://example.invalid");
+        request.Headers.Add("Access-Control-Request-Method", "POST");
+        request.Headers.Add("Access-Control-Request-Headers", "content-type");
+        using var response = await client.SendAsync(request);
+        Assert.False(response.Headers.Contains("Access-Control-Allow-Origin"));
+    }
+
+    [Theory]
     [InlineData("/api/invoices", "", null)]
     [InlineData("/api/payments", "invalid-connection-string", null)]
     [InlineData("/api/invoices", "Server=127.0.0.1,1;Connect Timeout=1;ConnectRetryCount=0", null)]

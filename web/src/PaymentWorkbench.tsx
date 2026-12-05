@@ -120,7 +120,7 @@ export function PaymentWorkbench() {
       <div className="page-top">
         <div>
           <h1>Payments</h1>
-          <p className="intro">Import provider payments and reconcile invoice balances in CAD.</p>
+          <p className="intro">Use fictional payment records and matching reasons to reconcile invoice balances in CAD.</p>
         </div>
         <button type="button" className="secondary" disabled={busy || loading} onClick={refreshRecords}>
           {loading ? 'Loading records…' : readError ? 'Retry loading records' : 'Refresh records'}

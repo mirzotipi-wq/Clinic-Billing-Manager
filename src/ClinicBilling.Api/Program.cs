@@ -3,6 +3,8 @@ using ClinicBilling.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+// The default request-start and request-finish logs include payment references in match URLs.
+builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
 builder.Services.AddDbContext<ClinicBillingDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("ClinicBilling")));
 
