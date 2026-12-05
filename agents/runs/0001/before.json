@@ -1,0 +1,16 @@
+{
+  "role": "01-product",
+  "objective": "Set up the repository for professional development and establish a verifiable 12-role agent handoff system.",
+  "baseline": "The initial main commit 5c49dc1 contained only a one-line README. There was no application, build, CI, role roster, or durable record of work.",
+  "plan": [
+    "Record this plan before publishing implementation.",
+    "Build the role roster, local handoff commands, optional sequential agent runner, and independent workflow tests.",
+    "Create and verify a minimal React/TypeScript and ASP.NET Core starting point, development instructions and CI.",
+    "Record verification and hand the first billing milestone to the architecture agent."
+  ],
+  "acceptance": [
+    "Each of the 12 roles has a defined mission, a repeatable entry point, a before-work record, an after-work record, and an actionable successor prompt.",
+    "The system detects record rewrites and carries retrospective findings into the next cycle, with an explicit stopping condition.",
+    "The repository documents how to run the web and API starters and exposes actual verification results."
+  ]
+}
