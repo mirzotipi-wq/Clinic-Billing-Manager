@@ -1,3 +1,5 @@
+import { apiFetch, postWithCsrf } from './auth'
+
 export type Invoice = { invoiceReference: string; totalCents: number; outstandingCents: number }
 export type Payment = {
   providerReference: string
@@ -26,11 +28,13 @@ const errorMessages: Record<string, string> = {
   payment_not_found: 'This payment could not be found. Refresh the records.',
   payment_busy: 'Another payment update is in progress. Retry with the same details.',
   database_unavailable: 'The billing database is unavailable. Check service health and retry.',
+  invalid_csrf_token: 'Your secure request expired and no change was made. Review the details, then submit again.',
+  access_denied: 'Your account cannot make this change. Refresh your session to check your access.',
 }
 
 export async function loadRecords(signal: AbortSignal) {
   async function list<T>(path: string): Promise<T[]> {
-    const response = await fetch(path, { signal, cache: 'no-store' })
+    const response = await apiFetch(path, { signal })
     if (!response.ok) throw new Error('Records unavailable')
     const payload: unknown = await response.json()
     if (!Array.isArray(payload)) throw new Error('Invalid records')
@@ -40,13 +44,8 @@ export async function loadRecords(signal: AbortSignal) {
   return { invoices, payments }
 }
 
-export async function savePayment(path: string, body: object) {
-  const response = await fetch(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(15000),
-  })
+export async function savePayment(path: string, body: object, signal?: AbortSignal) {
+  const response = await postWithCsrf(path, body, { signal })
   if (!response.ok) {
     const payload = await response.json().catch(() => null)
     return { ok: false as const, message: errorMessages[payload?.code] ??

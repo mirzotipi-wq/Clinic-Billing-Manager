@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { Invoice, Payment } from '../src/payments'
+import { mockStaff } from './staff-fixtures'
+
+test.beforeEach(async ({ page }) => { await mockStaff(page) })
 
 function invoice(reference: string, cents: number): Invoice {
   return { invoiceReference: reference, totalCents: cents, outstandingCents: cents }
@@ -16,6 +19,7 @@ test('imports a partial payment, replays it once and reports a conflict without 
   const requests: unknown[] = []
   await serveLists(page, [target], payments)
   await page.route('**/api/payments/import', async route => {
+    expect(route.request().headers()['x-csrf-token']).toContain('staff-receptionist-csrf-')
     requests.push(route.request().postDataJSON())
     if (requests.length === 3) {
       await route.fulfill({ status: 409, json: { code: 'reference_conflict' } })
