@@ -26,10 +26,16 @@ if not (runs / f'{index + 1:04}' / 'before.json').exists():
     flow('begin', '--role', role, '--objective', 'Exercise the CLI contract', '--baseline', 'Temporary git fixture',
          '--plan', 'Invoke a local worker', '--accept', 'Records persist in separate commits')
     commit('Record the plan')
+next_role = roles[index+1]['id'] if index+1 < len(roles) else 'stop'
+review = []
+if next_role == 'stop':
+    review = ['--review', 'First-cycle baseline', '--evidence', 'Each process completed its own handoff',
+              '--owner', '01-product', '--improve', 'Retain the separately committed baseline',
+              '--measure', 'Reopen when a different objective is authorized']
 flow('finish', '--result', 'Confirmed the CLI contract', '--change', 'Added the run records',
      '--check', 'Validated the example in an isolated repository',
-     '--learning', 'Small recorded runs are reproducible', '--next-role', roles[index+1]['id'],
-     '--next-prompt', 'Inspect the previous records and verify the acceptance criteria for the next stage.')
+     '--learning', 'Small recorded runs are reproducible', '--next-role', next_role,
+     '--next-prompt', 'Inspect the previous records and verify the acceptance criteria for the next stage.', *review)
 commit('Record the result')
 """
 
@@ -41,7 +47,7 @@ class RunnerTests(unittest.TestCase):
         self.root = Path(temp.name) / "checkout"
         (self.root / "agents" / "runs").mkdir(parents=True)
         (self.root / "tools").mkdir()
-        for file in ("tools/agentflow.py", "tools/run_agents.py", "agents/roles.json"):
+        for file in ("tools/agentflow.py", "tools/run_agents.py", "tools/checkpoint_history.py", "agents/roles.json", ".gitignore"):
             shutil.copyfile(ROOT / file, self.root / file)
         self.worker = Path(temp.name) / "worker.py"
         self.worker.write_text(WORKER, encoding="utf-8")
@@ -58,6 +64,14 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue((self.root / "agents/runs/0002/after.json").is_file())
         self.assertFalse((self.root / "agents/runs/0003").exists())
+
+    def test_full_rotation_stops_without_launching_another_process(self):
+        result = self.invoke("--steps", "12", "--", sys.executable, str(self.worker))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(len(list((self.root / "agents/runs").glob("*/after.json"))), 12)
+        after_stop = self.invoke("--", sys.executable, "-c", "raise SystemExit(47)")
+        self.assertEqual(after_stop.returncode, 0, after_stop.stderr)
+        self.assertIn("closed this goal", after_stop.stdout)
 
     def test_successful_process_without_handoff_is_rejected(self):
         result = self.invoke("--", sys.executable, "-c", "pass")

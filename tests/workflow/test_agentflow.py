@@ -21,6 +21,8 @@ class AgentFlowTests(unittest.TestCase):
         self.script = self.root / "tools/agentflow.py"
         self.script.parent.mkdir()
         shutil.copy(REPO / "tools/agentflow.py", self.script)
+        shutil.copy(REPO / "tools/checkpoint_history.py", self.script.parent)
+        shutil.copy(REPO / ".gitignore", self.root / ".gitignore")
         (self.root / "agents").mkdir()
         shutil.copy(REPO / "agents/roles.json", self.root / "agents/roles.json")
         self.roles = json.loads((self.root / "agents/roles.json").read_text())
@@ -66,6 +68,12 @@ class AgentFlowTests(unittest.TestCase):
                 "--check", "One observed check passed", "--learning", "Keep fixtures small",
                 "--next-role", role, "--next-prompt", "Trace the example through the API.")
 
+    def review(self):
+        return ("--review", "First cycle took two attempts to prove the import.",
+                "--evidence", "Run 0010 documented both attempts.",
+                "--owner", "10-quality", "--improve", "Capture import fixtures before the first attempt.",
+                "--measure", "Count the attempts to reproduce the import in the next quality run.")
+
     def after(self, role):
         return dict(result="Reviewed", changes=[], checks=["Observed the result"],
                     learning="Evidence from this role", next_role=role,
@@ -93,6 +101,7 @@ class AgentFlowTests(unittest.TestCase):
         self.rejects("is open", *self.start())
         self.rejects("Commit agents/runs/0001/before.json", *self.close())
         self.commit()
+        self.rejects("specific to 12-retrospective", *self.close(), *self.review())
         self.rejects("must hand off to 02-architecture", *self.close("stop"))
         self.rejects("must hand off to 02-architecture", *self.close("03-data"))
         self.ok(*self.close())
@@ -156,12 +165,12 @@ class AgentFlowTests(unittest.TestCase):
             if index < len(self.roles) - 1:
                 self.ok(*self.close(successor))
                 self.commit()
-        self.ok(*self.close("01-product"))
+        self.ok(*self.close("01-product"), *self.review())
         self.assertIn("Start run 0013 as 01-product", self.ok("next"))
         self.ok("check", "--base", self.base)
         # Roll back the uncommitted test alternative to exercise the stop branch.
         (self.runs / "0012/after.json").unlink()
-        self.ok(*self.close("stop"))
+        self.ok(*self.close("stop"), *self.review())
         self.assertIn("Resume condition: Trace the example", self.ok("next"))
         self.rejects("--new-goal", *self.start())
         self.ok(*self.start(), "--new-goal")
@@ -170,6 +179,43 @@ class AgentFlowTests(unittest.TestCase):
         self.assertIn("Resume run 0013", self.ok("next"))
         self.commit()
         self.ok("check", "--base", self.base)
+
+    def test_retrospective_requires_evidence_and_carries_its_measure_to_the_next_review(self):
+        for index, role in enumerate(self.roles):
+            self.write_record(index + 1, "before", self.before(role["id"]))
+            if index < 11:
+                self.write_record(index + 1, "after", self.after(self.roles[index + 1]["id"]))
+        self.commit()
+        flags = self.review()
+        self.assertIn("First-cycle baseline", self.ok("next"))
+        self.rejects("requires a retrospective", *self.close("01-product"))
+        self.rejects("--measure", *self.close("01-product"), *flags[:-2])
+        self.rejects("registered role ID", *self.close("01-product"), *flags, "--owner", "unknown")
+        self.assertFalse((self.runs / "0012/after.json").exists())
+        self.ok(*self.close("01-product"), *flags)
+        after = json.loads((self.runs / "0012/after.json").read_text())
+        expected = dict(zip((key[2:] for key in flags[::2]), flags[1::2]))
+        self.assertEqual(after["retrospective"], expected)
+        prompt = self.ok("next")
+        self.assertIn("Start run 0013 as 01-product", prompt)
+        for value in expected.values():
+            self.assertIn(value, prompt)
+        self.assertIn("agents/runs/0012/after.json", prompt)
+        for index, role in enumerate(self.roles[:-1]):
+            if role["id"] == expected["owner"]:
+                prompt = self.ok("next")
+                self.assertIn(expected["improve"], prompt)
+                self.assertIn(expected["measure"], prompt)
+            self.write_record(index + 13, "before", self.before(role["id"]))
+            self.write_record(index + 13, "after", self.after(self.roles[index + 1]["id"]))
+        prompt = self.ok("next")
+        self.assertIn("Start run 0024 as 12-retrospective", prompt)
+        self.assertIn("agents/runs/0012/after.json", prompt)
+        self.assertIn(expected["measure"], prompt)
+        self.ok(*self.start("12-retrospective"))
+        self.assertIn(expected["measure"], self.ok("next"))
+        self.write_record(24, "after", {**self.after("stop"), "retrospective": {"owner": "10-quality"}})
+        self.rejects("--review", "check")
 
     def test_invalid_schema_gaps_and_later_run_after_open_fail(self):
         self.rejects("--new-goal", *self.start(), "--new-goal")

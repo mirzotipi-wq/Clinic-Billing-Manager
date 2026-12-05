@@ -11,9 +11,19 @@ import subprocess
 import sys
 import tempfile
 
+from checkpoint_history import check_delivery_order
+
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = re.compile(r"agents/runs/[0-9]{4,}/(?:before|after)\.json\Z")
+RETROSPECTIVE = "12-retrospective"
+REVIEW_FIELDS = {
+    "review": "Prior outcome or first-cycle baseline",
+    "evidence": "Observed evidence and its source",
+    "owner": "Responsible role ID",
+    "improve": "Improvement or closure action",
+    "measure": "Next cycle measurement or reopening check",
+}
 
 
 class FlowError(ValueError):
@@ -87,8 +97,18 @@ def validate_after(after, role, roles, path):
     strings(after, "checks", path)
     rotation = list(roles)
     allowed = [rotation[(rotation.index(role) + 1) % len(rotation)]]
-    if role == rotation[-1]:
+    if role == RETROSPECTIVE:
         allowed.append("stop")
+        review = after.get("retrospective")
+        if not isinstance(review, dict):
+            raise FlowError(f"{path} requires a retrospective with "
+                            + ", ".join("--" + key for key in REVIEW_FIELDS))
+        for key in REVIEW_FIELDS:
+            field(review, key, f"{path} retrospective (--{key})")
+        if review["owner"] not in roles:
+            raise FlowError(f"{path}: retrospective --owner must be a registered role ID")
+    elif "retrospective" in after:
+        raise FlowError(f"{path}: retrospective fields are specific to {RETROSPECTIVE}")
     if after["next_role"] not in allowed:
         raise FlowError(f"{path}: {role} must hand off to {' or '.join(allowed)}")
 
@@ -203,6 +223,13 @@ def check_base(root, ref, runs):
     delivery = any(not path.startswith("agents/runs/") for path in changes)
     if delivery and not (current_records - base_records) and not (runs and runs[-1].after is None):
         raise FlowError("Delivery files changed without an open run or a new handoff record")
+    check_delivery_order(root, base)
+
+
+def show_review(run):
+    print(f"Retrospective from agents/runs/{run.directory.name}/after.json")
+    for key, label in REVIEW_FIELDS.items():
+        print(f"{label}: {run.after['retrospective'][key]}")
 
 
 def emit_next(runs, roles):
@@ -210,6 +237,7 @@ def emit_next(runs, roles):
     if last and last.after and last.after["next_role"] == "stop":
         print(f"Stopped after run {last.directory.name}.")
         print(f"Resume condition: {last.after['next_prompt']}")
+        show_review(last)
         print("When a new goal is authorized, begin 01-product with --new-goal.")
         return
     opened = bool(last and last.after is None)
@@ -234,6 +262,19 @@ def emit_next(runs, roles):
         print(f"Predecessor prompt: {previous.after['next_prompt']}")
     else:
         print("Use the authorized project goal for the first product handoff.")
+    prior_review = next((run for run in reversed(runs)
+                         if run.before["role"] == RETROSPECTIVE and run.after), None)
+    if prior_review:
+        owner = prior_review.after["retrospective"]["owner"]
+        if role_id in {"01-product", RETROSPECTIVE, owner}:
+            show_review(prior_review)
+        if role_id == RETROSPECTIVE:
+            print("Compare the result with the previous measurement. "
+                  "Record the outcome in --review and cite its source in --evidence.")
+        elif role_id == owner:
+            print("Carry out your assigned action and record evidence for the next retrospective.")
+    elif role_id == RETROSPECTIVE:
+        print("First-cycle baseline: record the starting observation and its evidence.")
     if opened:
         print(f"Objective: {last.before['objective']}")
         print(f"Read the baseline, plan, and acceptance criteria in "
@@ -241,9 +282,12 @@ def emit_next(runs, roles):
     else:
         print(f"Record prework with begin --role {role_id} --objective TEXT --baseline TEXT "
               "--plan TEXT --accept TEXT.")
+    review_flags = ""
+    if role_id == RETROSPECTIVE:
+        review_flags = " --review TEXT --evidence TEXT --owner ROLE --improve TEXT --measure TEXT"
     print("Commit before.json before implementation. Record the outcome with finish "
           "--result TEXT [--change TEXT] --check TEXT --learning TEXT "
-          "--next-role ROLE --next-prompt TEXT. Commit after.json and the delivery changes.")
+          f"--next-role ROLE --next-prompt TEXT{review_flags}. Commit after.json and the delivery changes.")
     rotation = list(roles)
     successor = rotation[(rotation.index(role_id) + 1) % len(rotation)]
     options = f"{successor} or stop after evaluating the goal" if role_id == rotation[-1] else successor
@@ -283,6 +327,9 @@ def finish(root, runs, roles, head_records, args):
         raise FlowError(f"Commit {before_path} before implementation and closing this run")
     after = dict(result=args.result, changes=args.change, checks=args.check, learning=args.learning,
                  next_role=args.next_role, next_prompt=args.next_prompt)
+    review = {key: getattr(args, key) for key in REVIEW_FIELDS if getattr(args, key) is not None}
+    if review:
+        after["retrospective"] = review
     destination = run.directory / "after.json"
     validate_after(after, run.before["role"], roles, destination)
     # Hard-link a fully written file. The link operation cannot replace another closure.
@@ -311,6 +358,9 @@ def parser():
         close.add_argument(f"--{key}", required=True)
     close.add_argument("--change", action="append", default=[])
     close.add_argument("--check", action="append", required=True)
+    review = close.add_argument_group("required for 12-retrospective")
+    for key, label in REVIEW_FIELDS.items():
+        review.add_argument(f"--{key}", help=label)
     return cli
 
 
@@ -341,7 +391,7 @@ def main():
                 begin(ROOT, runs, args)
             else:
                 finish(ROOT, runs, roles, head_records, args)
-    except (FlowError, OSError) as exc:
+    except (ValueError, OSError) as exc:
         print(f"agentflow: {exc}", file=sys.stderr)
         return 1
     return 0

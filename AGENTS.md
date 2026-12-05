@@ -1,6 +1,6 @@
 # Instructions for working agents
 
-Start every session from the repository root. Use Python 3.11 or newer and git.
+Start every session from the repository root. Use Python 3.11 or newer and Git 2.36 or newer.
 
 ```sh
 python3 tools/agentflow.py check
@@ -54,6 +54,16 @@ Commit the implementation and after record, or commit the implementation first a
 | 10 | Quality | Reproduce the acceptance examples independently |
 | 11 | Delivery | Verify clean builds, integration and CI |
 | 12 | Retrospective | Compare outcomes with promises and decide the next cycle |
+
+Role 12 adds five required arguments to the usual `finish` command. The CLI saves these together in its after record and shows them to the next product lead and the responsible role. A future retrospective gets the previous measurement for comparison.
+
+| Argument | What to record |
+| --- | --- |
+| `--review` | What happened to the previous improvement, or a first-cycle baseline |
+| `--evidence` | A run number, test result, issue or observed measure that supports the decision |
+| `--owner` | One valid role ID responsible for the action |
+| `--improve` | The concrete change to make, retain or revise |
+| `--measure` | How the next cycle will tell whether it worked, or what condition justifies reopening a closed goal |
 
 At role 12, review the evidence from this cycle and the previous retrospective. Record which earlier improvement was attempted, what changed, and whether to keep, revise or retire it. For a continuing authorized goal, give role 01 **one measurable change** with an owner, an observed baseline and a check to show whether the change helped. For example, if replay broke twice, ask the quality agent to run the replay test on every importer change and compare the next cycle's failures. Change an instruction, test, template or tool when the evidence warrants it. Keep the enforcement checks in place and test changes to them.
 
