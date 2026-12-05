@@ -1,0 +1,11 @@
+{
+  "role": "02-architecture",
+  "objective": "Define the first payment import and manual matching contract",
+  "baseline": "Run 0001 left the SQL context empty, the API health-only and the workbench without payment actions.",
+  "plan": [
+    "Architecture owns the HTTP, identifier, money and concurrency contract. Product checks all five roadmap examples. Delivery inspects CI and available runtimes."
+  ],
+  "acceptance": [
+    "Trace exact and partial payments, replay, conflict, and the explicit selection of an unmatched payment with a reason."
+  ]
+}
