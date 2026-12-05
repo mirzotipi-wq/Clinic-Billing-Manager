@@ -1,0 +1,12 @@
+{
+  "result": "Introduced transaction-scoped SQL Server application locks and atomic payment/balance changes. Duplicate inputs read the current balance and preserve the original import identity.",
+  "changes": [
+    "Integrations wrote the service, invoice and payment list projections, conflict and overpayment outcomes, and retryable lock contention handling."
+  ],
+  "checks": [
+    "Compiled with SDK 10.0.404. EF SQL Server ToQueryString inspection confirmed one left join for current balances, retaining unmatched payments. Reviewed payment-before-invoice lock order and transaction rollback on rejected writes. Live competing requests are assigned to quality."
+  ],
+  "learning": "Check for an identical prior import before inspecting available balance, especially after full settlement or manual matching.",
+  "next_role": "06-api",
+  "next_prompt": "Wire these methods to HTTP, surface stable errors, migrate only on opt-in, and exercise malformed input and unconfigured storage."
+}
