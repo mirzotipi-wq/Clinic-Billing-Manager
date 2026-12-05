@@ -20,7 +20,9 @@ public sealed class PaymentEndpointTests(WebApplicationFactory<Program> factory)
     [InlineData("/api/payments/PAY/match", """{"invoiceReference":"INV","reason":" "}""")]
     public async Task InvalidRequestsReturnStableErrorBeforeDatabaseAccess(string path, string body)
     {
-        using var client = factory.CreateClient();
+        using var application = factory.WithValidationStaff();
+        using var client = application.CreateClient();
+        await StaffTestRequests.RefreshCsrfAsync(client);
         using var content = new StringContent(body, Encoding.UTF8, "application/json");
         using var response = await client.PostAsync(path, content);
         await AssertError(response, HttpStatusCode.BadRequest, "invalid_request");
@@ -31,7 +33,9 @@ public sealed class PaymentEndpointTests(WebApplicationFactory<Program> factory)
     [InlineData("text/plain")]
     public async Task PaymentImportRequiresJson(string contentType)
     {
-        using var client = factory.CreateClient();
+        using var application = factory.WithValidationStaff();
+        using var client = application.CreateClient();
+        await StaffTestRequests.RefreshCsrfAsync(client);
         using var body = new StringContent("providerReference=PAY&amountCents=1", Encoding.UTF8, contentType);
         using var response = await client.PostAsync("/api/payments/import", body);
         await AssertError(response, HttpStatusCode.UnsupportedMediaType, "invalid_request");
@@ -55,15 +59,18 @@ public sealed class PaymentEndpointTests(WebApplicationFactory<Program> factory)
     [InlineData("/api/invoices", "Server=127.0.0.1,1;Connect Timeout=1;ConnectRetryCount=0", null)]
     [InlineData("/api/payments/import", "", """{"providerReference":"PAY","amountCents":1}""")]
     [InlineData("/api/payments/PAY/match", "", """{"invoiceReference":"INV","reason":"Verified"}""")]
+    [InlineData("/api/payments/PAY/audit", "", null)]
     public async Task UnavailableDatabaseIsReportedForValidRequests(string path, string connectionString, string? body)
     {
-        using var application = factory.WithWebHostBuilder(builder =>
+        using var authenticated = factory.WithValidationStaff();
+        using var application = authenticated.WithWebHostBuilder(builder =>
             builder.ConfigureAppConfiguration((_, configuration) =>
                 configuration.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     ["ConnectionStrings:ClinicBilling"] = connectionString
                 })));
         using var client = application.CreateClient();
+        if (body is not null) await StaffTestRequests.RefreshCsrfAsync(client);
         using var request = new HttpRequestMessage(body is null ? HttpMethod.Get : HttpMethod.Post, path);
         if (body is not null)
             request.Content = new StringContent(body, Encoding.UTF8, "application/json");

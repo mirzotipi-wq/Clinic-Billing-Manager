@@ -1,5 +1,6 @@
 using ClinicBilling.Api.Billing;
 using ClinicBilling.Api.Data;
+using ClinicBilling.Api.Auth;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,6 +10,7 @@ builder.Services.AddDbContext<ClinicBillingDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("ClinicBilling")));
 
 builder.Services.AddScoped<PaymentService>();
+builder.Services.AddStaffAccess(builder.Configuration, builder.Environment);
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 
 var app = builder.Build();
@@ -20,6 +22,9 @@ if (app.Configuration.GetValue<bool>("Billing:MigrateOnStartup"))
     await database.Database.MigrateAsync();
 }
 
+await app.BootstrapStaffAsync();
+app.UseStaffAccess();
+
 app.UseStatusCodePages(async context =>
 {
     var response = context.HttpContext.Response;
@@ -27,6 +32,7 @@ app.UseStatusCodePages(async context =>
         await response.WriteAsJsonAsync(new { code = "invalid_request" });
 });
 
+app.MapStaffEndpoints();
 app.MapPaymentEndpoints();
 
 app.MapGet("/api/health", () => TypedResults.Ok(new { status = "ok" }));
