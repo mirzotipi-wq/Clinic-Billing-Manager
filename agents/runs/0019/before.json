@@ -1,0 +1,13 @@
+{
+  "role": "07-frontend",
+  "objective": "Verify the integrated staff workbench against the implemented authentication and audit contracts and route specific usability gaps to accessibility",
+  "baseline": "Frontend implementation c34f08a provides sign-in, reviewer mode, protected history, expiration cleanup and sign-out recovery; its 11 browser tests and production build passed. Run0018 closed with the HTTP boundary and bootstrap checks passing. Agent08 independently found focus recovery and long-invoice narrow-screen defects; those fixes belong to the next role. Agent10 and Agent11 have ongoing disjoint live verification and delivery changes.",
+  "plan": [
+    "Agent07 reviews current API/UI shapes and runs the web build and existing browser acceptance suite; no new runtime feature or duplicate accessibility fix is planned.",
+    "Agent10 continues web/live-tests and isolated SQL upgrade acceptance; Agent11 continues Compose, CI, README and setup tooling; root coordinates integration, verification and publication. Their in-progress paths remain owned by them."
+  ],
+  "acceptance": [
+    "The web client builds and all 11 current Chromium acceptance cases pass against the existing entry point and mocked API shapes that agree with the implemented API.",
+    "The handoff names the observed keyboard focus and 320px long-invoice defects for Agent08 while keeping live SQL/browser proof explicitly pending."
+  ]
+}
