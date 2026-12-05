@@ -1,0 +1,11 @@
+{
+  "role": "07-frontend",
+  "objective": "Build the payment workbench for reception staff",
+  "baseline": "The API now exposes billing records and writes; the tracked web entry previously showed service health alone.",
+  "plan": [
+    "Frontend completes the drafted import, registers and manual matching screens. Preserve service health as a secondary view. Accessibility prepares keyboard and error-recovery checks and identifies improvements on disjoint browser test files."
+  ],
+  "acceptance": [
+    "The browser can create or replay an import, show actual amounts, select an invoice for an unmatched payment with a reason, and recover from failed requests."
+  ]
+}
