@@ -1,0 +1,15 @@
+{
+  "role": "04-billing",
+  "objective": "Save authenticated staff matching evidence atomically while preserving billing and retry outcomes",
+  "baseline": "Run0015 added StaffUser and MatchAudit tables; PaymentService still has no actor parameter or audit read/insertion. Existing payment/invoice transactions and exact-retry early returns preserve allocations. Agent06 has in-progress Auth and endpoint files; root Program wiring is uncommitted under the preceding plan.",
+  "plan": [
+    "Agent04 owns PaymentService.cs, PaymentContracts.cs and targeted billing tests: add server-only MatchActor and audit read projection, save one audit with the first manual allocation in the same transaction, preserve legacy and replay behavior.",
+    "Agent06 continues disjoint Auth/*, PaymentEndpoints.cs and HTTP test implementation from run0015; root continues Program.cs wiring and verification, coordinating implementation commits.",
+    "Agent07 implements disjoint web/src and web/tests sign-in, role-aware workbench and match-history workflows against the committed architecture contract."
+  ],
+  "acceptance": [
+    "Integrated API compiles with MatchActor and GetAuditAsync; billing contract and migration tests pass with no pending model changes.",
+    "New manual matches write actor, server UTC time, reason and invoice in the transaction; exact retries and original-import replay retain original evidence and legacy matches stay unattributed.",
+    "Audit projection distinguishes missing payment, attributed, legacy and not_manually_matched without changing PaymentView."
+  ]
+}
