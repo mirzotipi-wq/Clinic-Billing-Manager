@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "repository": "mirzotipi-wq/Clinic-Billing-Manager",
+  "purpose": "Resolve local commit IDs cited by immutable agent run records to the corresponding published GitHub commits.",
+  "publication_method": "Each local commit was recreated in the same parent order through the GitHub Git-data API. Every returned tree SHA was checked against the local tree SHA; source content and separate prework commits are preserved. Commit metadata changed the commit IDs.",
+  "coverage": "Cycle 2 commits through the delivery prework in run 0023. Later completion records cite run numbers, reviewed published revisions and workflow URLs.",
+  "baseline": "4a5ac4dcb21a1f0f59eb1f035fee0f33cade4d06",
+  "through_local_commit": "1aed66ead66e74fd5e0ecc4e824084a133887234",
+  "through_published_commit": "3e0be7b8cc41e4c24d77589b7155bdd572d0258f",
+  "verified_application_revision": "b7e86756ecf1583daa3ddd0fb19c80e9c7c2ebe4",
+  "verified_application_tree": "c566bab4eba9a581465f130755e30856a09f6ba8",
+  "verification_url": "https://github.com/mirzotipi-wq/Clinic-Billing-Manager/actions/runs/47475533325",
+  "commits": [
+    {
+      "local": "0f306e27bcb76de31187be7a9411388ac5cae014",
+      "published": "cc8e573627183e5c6109cbc4e89a8a2513af93f5"
+    },
+    {
+      "local": "abcc6324f33c6a67765c938e9157f0d4ae3811dc",
+      "published": "0398e705f3d7f8a28542a6bce4db5e128405649f"
+    },
+    {
+      "local": "4e943019bc29aed52ef4d5655948ffd46963cfa6",
+      "published": "71f0046a31d83d9a5874bdd6ba89750291c9b22a"
+    },
+    {
+      "local": "54a204769f4335249c1d12ffa6cc5a4d1d1f17a9",
+      "published": "91c933d672b672db3c234b69b2a0555639815f8c"
+    },
+    {
+      "local": "34ae3351523271f0ea905487a84281eb58ba4568",
+      "published": "a7cf797e1bbd448020bfcc774bb831be0aab5a9f"
+    },
+    {
+      "local": "01bafcef57a0b0c6eca6fbd5aed5ef68f21bea41",
+      "published": "e53b18c50809080f07ec1458c334c597668cd023"
+    },
+    {
+      "local": "80299f03c0198baf06f0c1ee5db50fba0e53e72d",
+      "published": "cde1b77a0a769d075490d08cfa9e69d3b12942ca"
+    },
+    {
+      "local": "c68f675204229f2ad690e3e8d993d13e4459c054",
+      "published": "db78902bbec3900fc9c550e29350d44083d3dd29"
+    },
+    {
+      "local": "706eb64040b371fb44ae8863c33725fa6188033b",
+      "published": "278002314c626c19bf7a515441e549a5ee187142"
+    },
+    {
+      "local": "942ca075570646c402c2fc1b24cbfa109a00b6fb",
+      "published": "e2835d0b39b49fd1c61d716ece982c7a2cca0b4c"
+    },
+    {
+      "local": "522175359cbaa71e97d60436c8793307956d8971",
+      "published": "59f9deb2d58736327739e8ebce7d0eca2b3aa4ee"
+    },
+    {
+      "local": "2616dc5f19518896852f451fda99974a312c84af",
+      "published": "470199cb85c375a9af4e88282f174ba9e73a5226"
+    },
+    {
+      "local": "c34f08ab0a1b46b72b5f9df9a4bc0e20501b0bf7",
+      "published": "d373ae8ec78a9f132f22833cd084d1703cb14aa5"
+    },
+    {
+      "local": "46b567c23eb457d94f9c054e5d2342d4d56f027c",
+      "published": "9c87deb20bcb792bb60f211d963ac926b23c6a48"
+    },
+    {
+      "local": "fd202f4013b8b213a7df4941e7be2939bba144cd",
+      "published": "c00b3a4efefda416ca19515042e632ef4c875c30"
+    },
+    {
+      "local": "e603bd985ce84b24a523344111a7dea6bd6e8aed",
+      "published": "f906d2d15a8262aab5a6b613649e0f48c10f297f"
+    },
+    {
+      "local": "fb2c0c2f560348a7b8b34ab95fe1e1660e7bb3bf",
+      "published": "ee0f8ab35d2b02ad1d23f6a5a70c476305fdc76b"
+    },
+    {
+      "local": "ef131df947226c5be1cc3542eaf9d71fb953b9d8",
+      "published": "a19dfc237ea355e1bfa6d3263f5fc23a7327636b"
+    },
+    {
+      "local": "68f35fd0647a26e7ca7773f551977268a27a9072",
+      "published": "46ab90feb11feadb49994d203fa08b96bcecc47f"
+    },
+    {
+      "local": "dcd1fb0904c384151f69ae54ea6cec37db2aab67",
+      "published": "37f88d8577b406376246c2f008a42a63e30463fe"
+    },
+    {
+      "local": "0039f426e4ad578797fcc6a9e19c538cd64d2875",
+      "published": "cfd375823bcc151c597062e58766ad61ae575dde"
+    },
+    {
+      "local": "c4646d620ba97ca42a9d81e5866ba4009c8dd1a3",
+      "published": "f2f5c4dd0fe7efdff8106e8b1dbe2ba65efc5ac7"
+    },
+    {
+      "local": "423f881b719dcf2900f215c3ad5fdf518b851b3e",
+      "published": "df5d2ae6d1e92f3c18dd4776eff064ce04692394"
+    },
+    {
+      "local": "7141d1ac8997066918b4eaff48f031668ec59cef",
+      "published": "a786174a996f62ef7d952898d277994ab088ee14"
+    },
+    {
+      "local": "8f5e4ad45b83ad898015efbaafd5b14126f54412",
+      "published": "af2024664e8f126fcd9ccb7a6736a70680ca08ec"
+    },
+    {
+      "local": "75aae0291117cdc0978bd48be6e46b2cd62a4d13",
+      "published": "198ae1ebbf77f2dc6270000bb7ac41a6047b7011"
+    },
+    {
+      "local": "8b61872cb0d3fa143e8bd58413dfb4c00f31db44",
+      "published": "69471eee790fdf60ed7d5d8a83b25aeac055545a"
+    },
+    {
+      "local": "1e6ceca139c0b6bf2eded80f6f751725d9fbce67",
+      "published": "b7e86756ecf1583daa3ddd0fb19c80e9c7c2ebe4"
+    },
+    {
+      "local": "a2b39750ecdf8c7d8ef31c42b2c5c0cac2144b79",
+      "published": "e5105e4f18205d5f2fd6973a8ad6800e8ba21c6e"
+    },
+    {
+      "local": "1aed66ead66e74fd5e0ecc4e824084a133887234",
+      "published": "3e0be7b8cc41e4c24d77589b7155bdd572d0258f"
+    }
+  ]
+}
