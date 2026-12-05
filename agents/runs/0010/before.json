@@ -1,0 +1,11 @@
+{
+  "role": "10-quality",
+  "objective": "Verify persistent billing outcomes through the deployed API and browser",
+  "baseline": "Local tests establish request handling, SQL generation and UI behavior. They have not exercised locks or migrations on a running SQL Server in this environment.",
+  "plan": [
+    "Quality contributes a guarded live HTTP acceptance driver and read-only restart check. Delivery wires it into Compose CI. The retrospective reviewer and lead add a real-browser regression against the same disposable fixture after the API checks."
+  ],
+  "acceptance": [
+    "All five roadmap examples, competing writes and post-restart record counts and balances are reproducible. Live browser import/replay and manual selection run without interception."
+  ]
+}
