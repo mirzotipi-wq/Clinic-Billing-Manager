@@ -1,0 +1,13 @@
+{
+  "role": "09-security",
+  "objective": "Keep public service probes independent of staff-session database failures for every routed URL variant",
+  "baseline": "Run0020 is closed with a clean working tree and 14 mocked browser workflows passing. Cookie validation bypasses staff lookups only for two exact paths, while routing accepts trailing slashes and case variants. The current real-cookie health regression exercises only /api/health.",
+  "plan": [
+    "Agent09 will reproduce the signed-in public-probe edge, attach explicit PublicServiceProbe metadata to the health and readiness endpoints, select the bypass by endpoint metadata, and add real-cookie health/readiness and protected-route regressions.",
+    "Root continues hosted CI verification, exact-tree publication and necessary integration-defect repairs. Agent10 quality and Agent11 delivery may assist with disjoint acceptance, CI, Compose or documentation corrections if hosted evidence requires them; Agent09 alone owns the public-probe API changes and their targeted tests."
+  ],
+  "acceptance": [
+    "Signed-in requests to exact, trailing-slash and case variants of health return HTTP200 ok even when the staff database is unconfigured; readiness preserves its own HTTP503 unconfigured result.",
+    "Protected billing and session routes still require authentication and current staff-account validation; focused authentication/health tests and the full available API suite pass, with SQL-dependent checks reported separately."
+  ]
+}
