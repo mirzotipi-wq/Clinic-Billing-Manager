@@ -1,0 +1,13 @@
+{
+  "result": "The staff access implementation contract fixes entity names, initial-secret bootstrap, cookie and antiforgery behavior, permission policies, immutable audit reads, and compatibility for existing billing responses.",
+  "changes": [
+    "docs/staff-access-architecture.md gives exact StaffUser and MatchAudit fields, configuration keys, JSON routes, middleware ordering, file ownership, transaction/replay semantics and live acceptance requirements."
+  ],
+  "checks": [
+    "Read Program.cs, PaymentEndpoints.cs, PaymentService.cs, PaymentContracts.cs, DbContext, initial migration, HTTP tests, Python SQL smoke and Compose; traced allowed and denied matches against their current boundaries.",
+    "git diff --check passed. This architecture-only run adds no executable changes; SQL migration, real authentication and Chromium acceptance are assigned explicitly to later roles."
+  ],
+  "learning": "Keeping PaymentView unchanged and serving audit through a protected per-payment endpoint preserves existing monetary/replay assertions while representing legacy matches without fabricated identity.",
+  "next_role": "03-data",
+  "next_prompt": "Read docs/staff-access-architecture.md and docs/staff-access.md. Implement StaffUser and MatchAudit with the exact documented names, constraints, no-cascade relationships and append-only application guard. Add a compatible migration and frozen target model/snapshot; keep the initial migration unchanged and never seed passwords. Record Agent06 authentication and root Program.cs wiring as disjoint contributors in your before plan if root authorizes them. Verify model/migration tests and hand billing the server-only MatchActor and atomic audit contract. Clean SQL upgrade and live browser proof remain mandatory later gates."
+}
