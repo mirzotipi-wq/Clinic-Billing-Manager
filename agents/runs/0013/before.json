@@ -1,0 +1,14 @@
+{
+  "role": "01-product",
+  "objective": "Define the staff-attributed payment matching milestone and its measurable access and audit outcomes.",
+  "baseline": "Main contains 12 closed agent runs and the first SQL Server payment workflow. Program.cs configures no authentication or authorization; all four billing endpoints are anonymous; Payment stores MatchReason but no staff actor or matched timestamp. Run0012 measures zero live staff-attribution acceptance scenarios.",
+  "plan": [
+    "Agent01 product will define fictional staff scenarios, a permission matrix, atomic audit expectations, upgrade behavior and evidence gates in docs/staff-access.md and docs/roadmap.md.",
+    "Agent02 architecture and Agent03 data may independently inspect the current implementation as parallel read-only advisers; implementation and their canonical runs must wait for the appropriate committed handoff."
+  ],
+  "acceptance": [
+    "A receptionist and reviewer can be traced through anonymous, permitted and denied requests with explicit HTTP outcomes and unchanged-state checks.",
+    "A successful manual match requires a server-established actor, UTC timestamp and reason saved atomically, with restart and replay behavior specified.",
+    "All five existing billing outcomes remain acceptance gates and quality owns at least one live browser-to-SQL Server staff-attribution scenario."
+  ]
+}
