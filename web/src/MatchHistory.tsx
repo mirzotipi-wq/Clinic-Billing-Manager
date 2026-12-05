@@ -51,8 +51,12 @@ export function MatchHistory({ providerReference, onClose }: { providerReference
     <div className="history-top"><h3 id="history-heading" ref={heading} tabIndex={-1}>Match history: {providerReference}</h3>
       <button type="button" className="secondary small" onClick={onClose}>Close history</button></div>
     {!history && !failed && <p role="status">Loading match history…</p>}
+    <p className="sr-only" aria-live="polite">{history ? 'Match history loaded.' : ''}</p>
     {failed && <><p role="alert">Could not load matching evidence. Try again.</p>
-      <button type="button" className="secondary" onClick={() => setRetry(value => value + 1)}>Retry history</button></>}
+      <button type="button" className="secondary" onClick={() => {
+        heading.current?.focus()
+        setRetry(value => value + 1)
+      }}>Retry history</button></>}
     {history?.status === 'legacy' && <p>This legacy match has no recorded staff identity or timestamp. Attribution was not recorded when it was made.</p>}
     {history?.status === 'not_manually_matched' && <p>No manual match has been recorded for this payment. Provider-directed allocations do not have a staff matching decision.</p>}
     {history?.status === 'attributed' && <dl className="audit-details">

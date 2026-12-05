@@ -138,7 +138,7 @@ export function PaymentWorkbench({ staff, onSignOut }: { staff: Staff; onSignOut
       </div>
       <div className="page-top">
         <div>
-          <h1>Payments</h1>
+          <h1 tabIndex={-1}>Payments</h1>
           <p className="intro">Use fictional payment records and matching reasons to reconcile invoice balances in CAD.</p>
         </div>
         <button type="button" className="secondary" disabled={busy || loading} onClick={refreshRecords}>
@@ -181,12 +181,12 @@ export function PaymentWorkbench({ staff, onSignOut }: { staff: Staff; onSignOut
 
         <section className="panel" aria-labelledby="invoices-heading">
           <h2 id="invoices-heading">Invoice balances</h2>
-          <table aria-labelledby="invoices-heading">
+          <table className="invoice-table" aria-labelledby="invoices-heading">
             <thead><tr><th scope="col">Invoice</th><th scope="col" className="number">Total</th><th scope="col" className="number">Outstanding</th></tr></thead>
             <tbody>{invoices.map(invoice => (
               <tr key={invoice.invoiceReference}>
                 <th scope="row">{invoice.invoiceReference}</th>
-                <td className="number">{money(invoice.totalCents)}</td><td className="number">{money(invoice.outstandingCents)}</td>
+                <td className="number" data-label="Total">{money(invoice.totalCents)}</td><td className="number" data-label="Outstanding">{money(invoice.outstandingCents)}</td>
               </tr>
             ))}</tbody>
           </table>

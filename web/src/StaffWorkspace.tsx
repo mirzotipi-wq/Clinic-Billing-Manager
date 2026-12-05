@@ -10,11 +10,18 @@ export function StaffWorkspace() {
   const [staff, setStaff] = useState<Staff | null>(null)
   const [notice, setNotice] = useState('')
   const [retry, setRetry] = useState(0)
+  const [focusView, setFocusView] = useState(false)
   const operation = useRef(0)
+
+  useEffect(() => {
+    // Preserve normal browser focus on the first visit, then announce staff view changes.
+    if (focusView) document.getElementById('main-content')?.querySelector<HTMLElement>('h1')?.focus()
+  }, [view, focusView])
 
   useEffect(() => {
     function expired() {
       operation.current += 1
+      setFocusView(true)
       setStaff(null)
       setNotice('Your session has ended. Sign in again to continue.')
       setView('signin')
@@ -53,6 +60,7 @@ export function StaffWorkspace() {
 
   async function signOut() {
     const current = ++operation.current
+    setFocusView(true)
     // Unmount the workbench immediately, including its records and pending reads.
     setStaff(null)
     setView('signing-out')
@@ -76,18 +84,19 @@ export function StaffWorkspace() {
   )
   if (view === 'signin') return <SignIn notice={notice} onSignedIn={next => {
     operation.current += 1
+    setFocusView(true)
     setNotice('')
     setStaff(next)
     setView('workbench')
   }} />
 
   return <main className="shell signin-page" id="main-content">
-    <h1>Staff access</h1>
+    <h1 tabIndex={-1}>Staff access</h1>
     {(view === 'checking' || view === 'signing-out') &&
       <p className="intro" role="status">{view === 'checking' ? 'Checking your session…' : 'Signing out…'}</p>}
     {view === 'unavailable' && <div className="panel signin-panel">
       <p role="alert">Could not check your session. Check service health and try again.</p>
-      <button type="button" onClick={() => setRetry(value => value + 1)}>Retry session check</button>
+      <button type="button" onClick={() => { setFocusView(true); setRetry(value => value + 1) }}>Retry session check</button>
     </div>}
     {view === 'logout-error' && <div className="panel signin-panel">
       <p role="alert">Billing records are hidden, but the service could not confirm sign-out. Retry to end the session.</p>
@@ -101,10 +110,15 @@ function SignIn({ notice, onSignedIn }: { notice: string; onSignedIn: (staff: St
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [credentialsRejected, setCredentialsRejected] = useState(false)
   const passwordInput = useRef<HTMLInputElement>(null)
   const mounted = useRef(true)
   const saving = useRef(false)
   useEffect(() => () => { mounted.current = false }, [])
+  useEffect(() => {
+    // React must enable the fieldset before its password field can receive focus.
+    if (!busy && error) passwordInput.current?.focus()
+  }, [busy, error])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -112,6 +126,7 @@ function SignIn({ notice, onSignedIn }: { notice: string; onSignedIn: (staff: St
     saving.current = true
     setBusy(true)
     setError('')
+    setCredentialsRejected(false)
     try {
       const response = await postWithCsrf('/api/auth/login', { username: username.trim(), password }, { requireStaff: false })
       if (!mounted.current) return
@@ -124,6 +139,7 @@ function SignIn({ notice, onSignedIn }: { notice: string; onSignedIn: (staff: St
           invalid_request: 'Enter your staff username and password.',
           database_unavailable: 'Staff sign-in is unavailable. Check service health and try again.',
         }
+        setCredentialsRejected(body?.code === 'invalid_credentials')
         setError(messages[body?.code] ?? 'The service could not sign you in. Try again.')
         return
       }
@@ -141,13 +157,12 @@ function SignIn({ notice, onSignedIn }: { notice: string; onSignedIn: (staff: St
       if (mounted.current) {
         setPassword('')
         setBusy(false)
-        passwordInput.current?.focus()
       }
     }
   }
 
   return <main className="shell signin-page" id="main-content">
-    <div className="signin-intro"><p className="eyebrow">Clinic workspace</p><h1>Staff sign in</h1>
+    <div className="signin-intro"><p className="eyebrow">Clinic workspace</p><h1 tabIndex={-1}>Staff sign in</h1>
       <p className="intro">Use your individual staff account to work with fictional billing records.</p></div>
     {notice && <p className="feedback" role="status">{notice}</p>}
     <section className="panel signin-panel" aria-labelledby="signin-heading">
@@ -155,13 +170,15 @@ function SignIn({ notice, onSignedIn }: { notice: string; onSignedIn: (staff: St
       <form onSubmit={submit}>
         <fieldset disabled={busy}>
           <label>Username<input autoComplete="username" autoCapitalize="none" spellCheck={false}
+            aria-describedby={error ? 'signin-error' : undefined} aria-invalid={credentialsRejected || undefined}
             required maxLength={64} value={username} onChange={event => setUsername(event.target.value)} /></label>
           <label>Password<input ref={passwordInput} type="password" autoComplete="current-password"
+            aria-describedby={error ? 'signin-error' : undefined} aria-invalid={credentialsRejected || undefined}
             required maxLength={1024} value={password} onChange={event => setPassword(event.target.value)} /></label>
           <button type="submit">{busy ? 'Signing in…' : 'Sign in'}</button>
         </fieldset>
       </form>
-      <div className="feedback error" role="alert">{error}</div>
+      <div className="feedback error" id="signin-error" role="alert">{error}</div>
     </section>
   </main>
 }
