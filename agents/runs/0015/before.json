@@ -1,0 +1,14 @@
+{
+  "role": "03-data",
+  "objective": "Persist individual staff accounts and immutable manual-match evidence through an additive migration.",
+  "baseline": "Run0014 fixes StaffUser/MatchAudit contracts. Current SQL model contains only invoices/payments and reason-only matches; initial migration is frozen and baseline API tests passed under root verification.",
+  "plan": [
+    "Agent03 owns Data entities/context, new migration/snapshot and BillingMigrationTests: additive tables, required fields, stable relationships, append-only audit save guards and legacy-preserving metadata.",
+    "Agent06 works in parallel on Auth implementation, HTTP boundary and associated endpoint tests under the architecture contract; root owns Program.cs wiring, environment setup and coordinated build verification. Contributors must commit only their named files and report checks."
+  ],
+  "acceptance": [
+    "SQL Server model matches the latest snapshot; upgrade script adds accounts/audits without rewriting existing payments or introducing credentials.",
+    "Audit modification/deletion is rejected before database access through synchronous and asynchronous save paths; FK, role, nonblank and UTC constraints are present.",
+    "API/auth contributor and root record any build or integration limitation accurately; clean/upgrade SQL execution remains an explicit delivery gate."
+  ]
+}
