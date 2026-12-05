@@ -81,6 +81,31 @@ jobs:
           grep -Fq 'Clinic Billing Manager' "$RUNNER_TEMP/clinic-index.html"
           curl -fsS --retry 45 --retry-all-errors --retry-delay 2 http://127.0.0.1:5173/api/health | jq -e '.status == "ok"'
           curl -fsS --retry 45 --retry-all-errors --retry-delay 2 http://127.0.0.1:5173/api/ready | jq -e '.status == "ready"'
+      - name: Exercise imports, retries and competing allocations on a clean database
+        run: python3 tests/integration/payment_smoke.py
+      - name: Reopen the migrated database and check its stored balances
+        run: |
+          docker compose restart api
+          curl -fsS --retry 45 --retry-all-errors --retry-delay 2 http://127.0.0.1:5173/api/ready | jq -e '.status == "ready"'
+          python3 tests/integration/payment_smoke.py --verify-persisted
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Import and replay a payment in Chromium against the running stack
+        working-directory: web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          CLINIC_LIVE_STACK=1 npm run test:e2e
+      - name: Check routine access logs omit match references and reasons
+        run: |
+          docker compose logs --no-color api web > "$RUNNER_TEMP/billing-access.log"
+          if grep -Fq -e 'PAY-D' -e 'Fictional receipt confirms invoice B' "$RUNNER_TEMP/billing-access.log"; then
+            echo "Fictional payment details appeared in a service log"
+            exit 1
+          fi
       - if: failure()
         run: docker compose ps --all && docker compose logs --tail 60 db-init api web
       - if: always()

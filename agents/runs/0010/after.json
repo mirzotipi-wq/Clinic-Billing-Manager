@@ -1,0 +1,12 @@
+{
+  "result": "Delivered an acceptance driver for the deployed web origin, a separate read-only restart verification, and a Chromium scenario that imports, matches and replays records on the real stack.",
+  "changes": [
+    "Quality added five-fixture HTTP scenarios, three competing-request cases and exact payment/balance assertions. Delivery connected them to Compose, then runs Chromium against that database. The retrospective reviewer expanded the live browser path to include manual matching and replay after allocation."
+  ],
+  "checks": [
+    "python3 -m py_compile and CLI checks passed; the driver and its used-database refusal passed against an independent HTTP/SQLite oracle. Playwright discovers the live test. Local Release build passed with zero warnings and 44 tests, web build passed. SQL Server and the complete CI browser path still require the delivery run."
+  ],
+  "learning": "A mocked HTTP response proves rendering but cannot establish SQL lock behavior. Run both levels against deterministic fictional amounts and repeat the balance reads after restart.",
+  "next_role": "11-delivery",
+  "next_prompt": "Update the quick start and roadmap, publish preserving individual plan and delivery commits, run all GitHub Actions jobs including Compose and Chromium and resolve any failures."
+}
