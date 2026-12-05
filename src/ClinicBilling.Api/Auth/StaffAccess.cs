@@ -52,8 +52,7 @@ internal static class StaffAccess
                 options.Events.OnValidatePrincipal = async context =>
                 {
                     // Public probes do not depend on a caller's stale session or the staff table.
-                    if (context.Request.Path.Equals("/api/health", StringComparison.OrdinalIgnoreCase)
-                        || context.Request.Path.Equals("/api/ready", StringComparison.OrdinalIgnoreCase))
+                    if (context.HttpContext.GetEndpoint()?.Metadata.GetMetadata<PublicServiceProbe>() is not null)
                         return;
                     if (!StaffDatabase.HasConnectionString(configuration.GetConnectionString("ClinicBilling")))
                         throw new StaffDatabaseUnavailableException();

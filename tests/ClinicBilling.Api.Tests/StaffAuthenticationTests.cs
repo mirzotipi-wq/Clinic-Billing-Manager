@@ -168,18 +168,37 @@ public sealed class StaffAuthenticationTests
         Assert.Contains("secure", cookie.ToLowerInvariant());
     }
 
-    [Fact]
-    public async Task PublicHealthIgnoresAnExistingSessionWhenStaffDatabaseBecomesUnconfigured()
+    [Theory]
+    [InlineData("/api/health", HttpStatusCode.OK, "ok")]
+    [InlineData("/api/health/", HttpStatusCode.OK, "ok")]
+    [InlineData("/API/HEALTH", HttpStatusCode.OK, "ok")]
+    [InlineData("/API/HEALTH/", HttpStatusCode.OK, "ok")]
+    [InlineData("/api/ready", HttpStatusCode.ServiceUnavailable, "unconfigured")]
+    [InlineData("/api/ready/", HttpStatusCode.ServiceUnavailable, "unconfigured")]
+    [InlineData("/API/READY", HttpStatusCode.ServiceUnavailable, "unconfigured")]
+    [InlineData("/API/READY/", HttpStatusCode.ServiceUnavailable, "unconfigured")]
+    public async Task PublicProbesPreserveTheirOwnStatusWhenStaffDatabaseBecomesUnconfigured(
+        string path, HttpStatusCode expectedCode, string expectedStatus)
     {
-        await using var application = new StaffTestApplication();
+        await using var application = new StaffTestApplication { ExerciseUnconfiguredReadiness = true };
         using var client = application.CreateStaffClient();
         using var login = await StaffTestRequests.SignInAsync(client);
         login.EnsureSuccessStatusCode();
         application.Services.GetRequiredService<IConfiguration>()["ConnectionStrings:ClinicBilling"] = "";
-        using var health = await client.GetAsync("/api/health");
-        Assert.Equal(HttpStatusCode.OK, health.StatusCode);
-        await AssertError(await client.GetAsync("/api/auth/session"),
-            HttpStatusCode.ServiceUnavailable, "database_unavailable");
+        using var probe = await client.GetAsync(path);
+        Assert.Equal(expectedCode, probe.StatusCode);
+        Assert.Null(probe.Headers.Location);
+        Assert.True(probe.Headers.CacheControl?.NoStore);
+        using var payload = JsonDocument.Parse(await probe.Content.ReadAsStringAsync());
+        var field = Assert.Single(payload.RootElement.EnumerateObject());
+        Assert.Equal("status", field.Name);
+        Assert.Equal(expectedStatus, field.Value.GetString());
+
+        // A public probe must not bypass the current-account check for subsequent
+        // session or billing requests, including their accepted URL variants.
+        foreach (var protectedPath in new[] { "/api/auth/session", "/api/auth/session/", "/API/PAYMENTS/" })
+            await AssertError(await client.GetAsync(protectedPath),
+                HttpStatusCode.ServiceUnavailable, "database_unavailable");
     }
 
     private static async Task AssertError(HttpResponseMessage response, HttpStatusCode expected, string code)

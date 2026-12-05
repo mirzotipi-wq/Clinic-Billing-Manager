@@ -29,6 +29,7 @@ internal sealed class StaffTestApplication : WebApplicationFactory<Program>
     private readonly string databaseName = Guid.NewGuid().ToString("N");
     public TestStaffClock Clock { get; } = new();
     public string EnvironmentName { get; init; } = "Development";
+    public bool ExerciseUnconfiguredReadiness { get; init; }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -44,7 +45,16 @@ internal sealed class StaffTestApplication : WebApplicationFactory<Program>
         {
             services.RemoveAll<DbContextOptions<ClinicBillingDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<ClinicBillingDbContext>>();
-            services.AddDbContext<ClinicBillingDbContext>(options => options.UseInMemoryDatabase(databaseName));
+            services.AddDbContext<ClinicBillingDbContext>((provider, options) =>
+            {
+                // Sign-in still uses fictional in-memory staff. Readiness must inspect the
+                // real relational provider's empty configuration after the test removes it.
+                if (ExerciseUnconfiguredReadiness && string.IsNullOrWhiteSpace(provider
+                    .GetRequiredService<IConfiguration>().GetConnectionString("ClinicBilling")))
+                    options.UseSqlServer("");
+                else
+                    options.UseInMemoryDatabase(databaseName);
+            });
             services.Configure<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme,
                 options => options.TimeProvider = Clock);
         });

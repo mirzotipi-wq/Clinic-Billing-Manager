@@ -35,7 +35,8 @@ app.UseStatusCodePages(async context =>
 app.MapStaffEndpoints();
 app.MapPaymentEndpoints();
 
-app.MapGet("/api/health", () => TypedResults.Ok(new { status = "ok" }));
+app.MapGet("/api/health", () => TypedResults.Ok(new { status = "ok" }))
+    .WithMetadata(new PublicServiceProbe());
 
 app.MapGet("/api/ready", async (ClinicBillingDbContext database, CancellationToken cancellationToken) =>
 {
@@ -50,7 +51,7 @@ app.MapGet("/api/ready", async (ClinicBillingDbContext database, CancellationTok
     }
 
     return Results.Json(new { status = "unavailable" }, statusCode: StatusCodes.Status503ServiceUnavailable);
-});
+}).WithMetadata(new PublicServiceProbe());
 
 app.Run();
 
