@@ -1,0 +1,11 @@
+{
+  "role": "06-api",
+  "objective": "Expose imports and matching through the ASP.NET Core API",
+  "baseline": "The compiled transaction service exists; the tracked startup currently offers health and readiness endpoints only.",
+  "plan": [
+    "API owns opt-in migrations, scoped service registration, four HTTP endpoints, bounded single-record writes, and HTTP regression coverage including dependency failures."
+  ],
+  "acceptance": [
+    "A client can distinguish invalid input, unavailable storage and payment conflicts; existing liveness and readiness behavior still passes."
+  ]
+}

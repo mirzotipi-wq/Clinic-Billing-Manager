@@ -1,0 +1,11 @@
+{
+  "role": "11-delivery",
+  "objective": "Ship and verify the first payment milestone on the default branch",
+  "baseline": "The feature implementation and tests are committed locally. The repository README still describes the original health workbench. Hosted SQL Server evidence is outstanding.",
+  "plan": [
+    "Delivery updates documentation, checks the chain and builds, publishes to a feature branch and inspects each pull request job. Incorporate findings in the release and retrospective records."
+  ],
+  "acceptance": [
+    "A clean CI run uses the normal Compose web origin, checks real SQL Server races and restart persistence, and completes the receptionist workflow in Chromium."
+  ]
+}

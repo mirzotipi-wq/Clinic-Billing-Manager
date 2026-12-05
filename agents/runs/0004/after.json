@@ -1,0 +1,12 @@
+{
+  "result": "The API now has typed payment inputs and outputs with validated integer cents, case-sensitive ASCII identifiers and a required trimmed reason.",
+  "changes": [
+    "Billing supplied request normalization and regression tests. Project-level test visibility was included with the data migration so that its tests build independently."
+  ],
+  "checks": [
+    "Release filtered suite passed 24 tests including all 22 payment contract cases and both migration cases; invalid numeric strings, decimal JSON values, overflow and blank references are covered."
+  ],
+  "learning": "Distinguishing a missing invoice from invalid supplied text protects staff from accidentally saving an unmatched payment.",
+  "next_role": "05-integrations",
+  "next_prompt": "Apply validated inputs in one SQL transaction. Classify exact replay using original input, handle conflicts, and serialize allocations for each invoice."
+}

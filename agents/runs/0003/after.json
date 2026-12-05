@@ -1,0 +1,12 @@
+{
+  "result": "Delivered a migration, independent frozen model snapshot and fixture data with case-sensitive keys and exact balances.",
+  "changes": [
+    "Data implemented the migration, model, constraints, one-time fictional seed and Compose migration opt-in. Billing and integrations prepared disjoint contracts and transaction code; API and UI prepared their entry points."
+  ],
+  "checks": [
+    "Two BillingMigrationTests passed on .NET 10.0.404. The snapshot matches the live EF model and generated idempotent SQL includes five exact balances. Real SQL execution is assigned to delivery."
+  ],
+  "learning": "Keep fixture insertion inside a migration so restarting the stack cannot silently replenish a settled balance.",
+  "next_role": "04-billing",
+  "next_prompt": "Verify normalized references, integer cent bounds and the distinction between missing and empty invoice inputs. Hand request contracts and boundary coverage to integrations."
+}

@@ -1,0 +1,11 @@
+{
+  "role": "03-data",
+  "objective": "Deliver the repeatable schema, fixtures and transaction foundations for CAD imports.",
+  "baseline": "Empty EF context, existing Compose creates only the database; seed identifiers and API outcomes are specified in docs/payment-import.md.",
+  "plan": [
+    "Data owns model, migration, fixtures and Compose flag. Billing and integrations specialists design and implement validation and SQL transactions in disjoint Billing files as their ownership becomes active. API and frontend can prepare their disjoint application entry points against the agreement."
+  ],
+  "acceptance": [
+    "External and allocation references remain distinguishable; constraints protect cents, identity and reason; fixture setup is repeatable."
+  ]
+}

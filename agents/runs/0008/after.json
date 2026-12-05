@@ -1,0 +1,12 @@
+{
+  "result": "Validated a receptionist's import and matching path with live announcements, keyboard-only selection and a 320px viewport.",
+  "changes": [
+    "Accessibility wrote three browser regressions covering payment/replay/conflict, ambiguous manual matching, and failed initial/subsequent reads. Its long-reference fix was integrated in run 0007."
+  ],
+  "checks": [
+    "The full local browser suite passed 5/5 after a successful production build. A 64-character reference previously stretched the page to 759px at 320px. The regression now checks the viewport still fits and the register receives focus."
+  ],
+  "learning": "Use the longest valid identifier in keyboard and layout tests; a short label missed a genuine mobile failure.",
+  "next_role": "09-security",
+  "next_prompt": "Review API data exposure, request logging and the local-only development boundary. Minimize identifying information and run focused regressions."
+}

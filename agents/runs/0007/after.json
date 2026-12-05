@@ -1,0 +1,12 @@
+{
+  "result": "Staff can enter provider payments, view current invoice balances, and select an invoice and reason for an unmatched payment. Service health remains available at /health.",
+  "changes": [
+    "Frontend added the two views, integer-cent conversion, import/replay feedback, register, explicit matching, and refresh/error recovery. Accessibility helped fix wrapping of long valid references."
+  ],
+  "checks": [
+    "npm run build passed and the two existing Chromium health tests passed on /health. git diff --check passed. Payment-specific browser checks are handed off to accessibility."
+  ],
+  "learning": "Preserve the reference and original inputs after an uncertain write. A receptionist can then refresh or safely replay that same provider record.",
+  "next_role": "08-accessibility",
+  "next_prompt": "Drive an import and manual match at narrow widths using keyboard controls. Check announcing success, conflict and data failures, and include a 64-character provider reference."
+}

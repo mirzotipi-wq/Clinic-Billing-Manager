@@ -1,0 +1,11 @@
+{
+  "role": "04-billing",
+  "objective": "Deliver the billing request and amount contracts",
+  "baseline": "SQL Server schema is in place; application callers need a checked representation of exact cents and references.",
+  "plan": [
+    "Billing verifies draft request/response types and normalization prepared during data work. The lead exercises their targeted regressions and aligns public JSON fields."
+  ],
+  "acceptance": [
+    "Omitted invoice preserves unmatched intent, invalid references and reason lengths are rejected, and positive integer cents up to Int32.MaxValue survive."
+  ]
+}

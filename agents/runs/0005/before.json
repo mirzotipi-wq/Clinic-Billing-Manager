@@ -1,0 +1,11 @@
+{
+  "role": "05-integrations",
+  "objective": "Verify and deliver transactional imports and manual allocations",
+  "baseline": "The data and input contracts exist. The service drafted under the data plan still needs integration review and publication.",
+  "plan": [
+    "Review transaction acquisition order, conflict detection before balance checks and projection of current invoice balance; compile the real service."
+  ],
+  "acceptance": [
+    "Repeating an import is distinct from reusing its reference with another payload; importing or matching an excess amount leaves stored balances unchanged."
+  ]
+}

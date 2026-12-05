@@ -1,6 +1,6 @@
 # First billing milestone
 
-A receptionist imports fictional payment records and sees the correct outstanding balance, even if the provider sends the same record twice. Run 0001 establishes the development infrastructure. Its successor starts the architecture work for this first billing milestone.
+A receptionist imports fictional payment records and sees the correct outstanding balance, even if the provider sends the same record twice. The workbench implements the five scenarios below using SQL Server and the same-origin billing API. The [payment contract](payment-import.md) describes the request fields, HTTP outcomes and concurrency guarantees.
 
 ## Acceptance examples
 
@@ -12,4 +12,6 @@ A receptionist imports fictional payment records and sees the correct outstandin
 | A CAD 100 invoice receives CAD 60 | The outstanding balance is CAD 40. |
 | A payment for CAD 75 arrives without an invoice reference and two invoices have that balance | Keep the money unmatched until a staff member selects an invoice and records the reason. |
 
-The architecture agent should define the narrowest end-to-end slice, record identifier rules and determine how a conflicting duplicate is surfaced. Use fictional data. Future milestones can extend the same workflow with role-based access through ASP.NET Core Identity, audit history, reporting and Azure deployment.
+## Next milestone
+
+Give a staff member an individual sign-in and record who matched each payment, when they matched it and the reason they supplied. Define the receptionist and reviewer permissions before extending the demo to more than one user. Reporting and deployment remain later milestones.

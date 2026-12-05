@@ -1,11 +1,33 @@
+using ClinicBilling.Api.Billing;
 using ClinicBilling.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+// The default request-start and request-finish logs include payment references in match URLs.
+builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
 builder.Services.AddDbContext<ClinicBillingDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("ClinicBilling")));
 
+builder.Services.AddScoped<PaymentService>();
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
+
 var app = builder.Build();
+
+if (app.Configuration.GetValue<bool>("Billing:MigrateOnStartup"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var database = scope.ServiceProvider.GetRequiredService<ClinicBillingDbContext>();
+    await database.Database.MigrateAsync();
+}
+
+app.UseStatusCodePages(async context =>
+{
+    var response = context.HttpContext.Response;
+    if (response.StatusCode is 400 or 413 or 415)
+        await response.WriteAsJsonAsync(new { code = "invalid_request" });
+});
+
+app.MapPaymentEndpoints();
 
 app.MapGet("/api/health", () => TypedResults.Ok(new { status = "ok" }));
 

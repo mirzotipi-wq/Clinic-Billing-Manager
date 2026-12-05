@@ -1,0 +1,19 @@
+{
+  "result": "The first billing milestone meets the five published acceptance examples. Both import/replay and manual matching now have real browser-to-database evidence. The next cycle should establish staff attribution for manual matching.",
+  "changes": [
+    "The retrospective reviewer compared mocked UI, local API and live SQL evidence, requested a real-browser manual match, and delivered it. Product gets the next handoff; quality owns measuring staff attribution."
+  ],
+  "checks": [
+    "Run 0011 and Actions 47467666778 establish the matched, replay, conflict, concurrency and restart outcomes. The live browser saw $40.00, $38.75 and $38.00; post-match replay left one applied record. Run 0008 verifies 320px keyboard matching. Run 0009 verifies the local access and logging assumptions."
+  ],
+  "learning": "The original milestone can be demonstrated from the README on fictional data. A saved reason alone does not identify which staff member made a decision.",
+  "next_role": "01-product",
+  "next_prompt": "Define one staff-attributed manual match on fictional data. Specify which staff role can match and which can review, require a saved actor, timestamp and reason, and define expected behavior for anonymous, permitted and denied actions. Preserve the five billing outcomes and the live browser suite. Hand a concrete access and audit contract to architecture.",
+  "retrospective": {
+    "review": "First-cycle baseline. The review recommended adding manual matching to the live browser check; delivery exercised both browser workflows on SQL Server before closing.",
+    "evidence": "Runs 0008, 0010 and 0011; GitHub Actions 47467666778. Current schema stores match reason and no staff actor. Staff-attribution acceptance tests at this checkpoint: zero.",
+    "owner": "10-quality",
+    "improve": "In the next access milestone, add one live acceptance scenario that verifies a permitted staff member is identified on a manual match and an unauthorized attempt leaves the balance and audit state unchanged.",
+    "measure": "Increase staff-attribution scenarios exercised against SQL Server from zero to one passing test, while keeping all five existing billing acceptance outcomes green."
+  }
+}

@@ -15,7 +15,7 @@ test('shows a pending check, reports the result, and recovers after a failed rec
     }
   })
 
-  await page.goto('/')
+  await page.goto('/health')
   await expect(page.getByRole('heading', { name: 'Service health' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Checking…' })).toBeDisabled()
   releaseFirstCheck()
@@ -30,7 +30,7 @@ test('shows a pending check, reports the result, and recovers after a failed rec
 
 test('rejects an unexpected response from a reachable service', async ({ page }) => {
   await page.route('**/api/health', route => route.fulfill({ json: { status: 'starting' } }))
-  await page.goto('/')
+  await page.goto('/health')
   await expect(page.getByRole('status')).toContainText('unexpected health response')
   await expect(page.getByRole('button', { name: 'Retry check' })).toBeEnabled()
 })

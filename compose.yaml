@@ -32,6 +32,7 @@ services:
       context: .
       dockerfile: deploy/api.Dockerfile
     environment:
+      Billing__MigrateOnStartup: "true"
       ConnectionStrings__ClinicBilling: "Server=db;Database=ClinicBilling;User ID=sa;Password=${CLINIC_SQL_PASSWORD:?Set CLINIC_SQL_PASSWORD in .env};Encrypt=True;TrustServerCertificate=True"
     depends_on:
       db-init:
