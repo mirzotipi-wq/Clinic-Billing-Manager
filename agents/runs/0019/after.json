@@ -1,0 +1,15 @@
+{
+  "result": "The implemented staff workbench matches the current authentication and audit HTTP contracts, builds successfully and passes all11 current Chromium workflow checks. Specific keyboard-focus and long-invoice narrow-screen defects remain assigned to accessibility; real SQL/browser proof remains pending quality and delivery.",
+  "changes": [
+    "Agent07 reviewed the c34f08a frontend against StaffEndpoints, PaymentEndpoints and PaymentContracts. Session/staff, CSRF, access_denied and audit status fields agree; no additional runtime change was needed in this role.",
+    "Agent10 continues the planned real browser and isolated SQL upgrade acceptance work; Agent11 continues Compose, CI, README and development-setup implementation. Their disjoint in-progress changes are preserved and handed to the next plan, with root coordinating integration and publication."
+  ],
+  "checks": [
+    "npm run build passed, including TypeScript checking and Vite production output.",
+    "CHROMIUM_EXECUTABLE_PATH=/workspace/scratch/6b4737d8a95b/browser-temp/chromium TMPDIR=/workspace/scratch/6b4737d8a95b/browser-temp npm run test:e2e passed11/11 in4.6s: five original payment/health cases plus credential recovery, signout before completion, reviewer audit states, expired-read late-response cleanup, expired-write cleanup, explicit CSRF retry and failed-signout recovery.",
+    "Scoped git diff --check passed. python3 tools/agentflow.py check --base origin/main passed with19 valid runs. These are mocked UI checks, not a claim of live SQL/browser execution."
+  ],
+  "learning": "Passing functional workflow checks does not prove keyboard focus survives asynchronous disabled controls or identity changes. Agent08 independently found focus returning to BODY after failed sign-in, sign-in/sign-out/expiration and history retry, plus squeezed monetary cells with a64-character invoice at320px.",
+  "next_role": "08-accessibility",
+  "next_prompt": "Begin run0020 before changes, naming Agent08 accessibility fixes, continuing Agent10 live browser/isolated SQL upgrade work, Agent11 Compose/CI/README/setup work and root integration/publication. Reproduce and fix the independently observed failed-login focus loss caused by focusing while the fieldset is disabled; focus after successful sign-in, sign-out and expiration; focus after history retry; and64-character invoice references squeezing money at320px. Preserve11 current browser tests, server authorization, memory-only CSRF and no automatic payment replay. Add focused keyboard/narrow-screen regressions tied to these defects, verify current build and browser suite, then hand security the reserved trailing-slash health/session issue. Do not claim hosted SQL/browser evidence until Agent10/11 and root observe it."
+}

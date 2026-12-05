@@ -1,0 +1,14 @@
+{
+  "role": "10-quality",
+  "objective": "Verify the integrated staff-attribution milestone against real SQL Server and browser acceptance evidence.",
+  "baseline": "Runs0018-0021 record88 passing API checks with one locally skipped SQL gate,14 passing mocked browser checks and25 Python checks. Initial hosted Actions47474928094 succeeded before the later accessibility and public-probe changes; the complete combined tree still requires its own hosted verification. Run0012 measured zero live staff-attribution acceptance scenarios.",
+  "plan": [
+    "Agent10 independently reviews the published integrated source and actual GitHub Actions API, web, handoff and SQL-stack results; verifies real sign-in, role denials, original monetary outcomes, audit/replay/restart preservation, old-schema upgrade, rollback and privacy evidence. Keep this run open until the final combined hosted checkpoint is green.",
+    "Root coordinates publication, source-tree matching and hosted CI verification. Agent11 may repair concrete delivery defects or update delivery instructions on disjoint Compose, CI, setup and documentation paths if evidence requires it. Agent10 owns only targeted quality fixes if an actual acceptance failure is reproduced."
+  ],
+  "acceptance": [
+    "All four hosted jobs pass on a published commit containing the accessibility and public-probe fixes; the SQL stack executes the upgrade gate with one pass and zero skips.",
+    "One real Chromium staff-attribution scenario passes through SQL Server, including reviewer and anonymous denial with unchanged billing/audit state, while all five original billing outcomes, concurrent replay and exact restart audit checks remain green.",
+    "The result cites the reviewed remote commit and workflow URL, distinguishes mocked/local checks from executed SQL evidence, and hands delivery a reproducible checkpoint."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "result": "Keyboard staff workflows now recover focus after failed sign-in, identity transitions and history retries; narrow invoice rows preserve readable monetary values. All14 mocked Chromium workflows and the production web build pass.",
+  "changes": [
+    "Agent08 changed StaffWorkspace to focus explicit view transitions without overriding initial skip-link navigation, restore the enabled password field after failure and associate credential errors with the inputs.",
+    "Agent08 changed MatchHistory to preserve heading focus through retries and announce loaded evidence; PaymentWorkbench and styles now show readable mobile invoice labels and unsplit amounts. Three targeted browser regressions cover all reproduced defects, maximum64-character references and2147483647-cent values.",
+    "Accepted parallel quality commit0039f42 for the real staff browser scenario and isolated SQL Server upgrade tests, and delivery commitc4646d6 for Compose, CI, README, credential setup and verification. Root coordinates their actual hosted SQL/browser execution; those runtime gates are still pending at this handoff."
+  ],
+  "checks": [
+    "npm run build passed TypeScript checking and Vite production output.",
+    "CHROMIUM_EXECUTABLE_PATH=/workspace/scratch/6b4737d8a95b/browser-temp/chromium TMPDIR=/workspace/scratch/6b4737d8a95b/browser-temp npm run test:e2e passed14/14 in5.2s, preserving the prior11 checks and adding3 keyboard and320px regressions.",
+    "Independent320px Chromium probe and screenshot inspection confirmed password INPUT focus after bad credentials, H1 focus after sign-in/logout, H3 focus after history retry, trigger restoration on history close and document scrollWidth320. Regression tests also confirm focused sign-in after expiration and maximum currency values each occupying one text line within the viewport.",
+    "Scoped git diff --check and python3 tools/agentflow.py check --base origin/main passed. No actual SQL Server or hosted browser pass is claimed by this run."
+  ],
+  "learning": "Focus calls made before React re-enables a disabled fieldset silently fail. Tests must assert the actual focused element after asynchronous recovery and inspect rendered currency text, since absence of horizontal overflow alone did not prove readable billing values.",
+  "next_role": "09-security",
+  "next_prompt": "Begin run0021 with security fixes and continued root integration/publication plus any Agent10 live acceptance or Agent11 delivery corrections named in the plan. Resolve the independently reported public-health/session edge with route-aware metadata rather than exact-path matching; verify trailing-slash and case variants still provide public health during staff database failures while every billing route remains protected. Review real-cookie roles, CSRF ordering and audit integrity; add targeted regressions for concrete findings. Preserve all14 mocked browser workflows and the web build. Carry the new SQL upgrade, Python authenticated/restart smoke and live browser acceptance gates to quality/delivery until root observes actual hosted results."
+}

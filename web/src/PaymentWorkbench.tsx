@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { amountInCents, loadRecords, money, savePayment, type Invoice, type Payment } from './payments'
+import { SessionEnded, type Staff } from './auth'
+import { MatchHistory } from './MatchHistory'
 
 type Records = { invoices: Invoice[]; payments: Payment[] }
 type Feedback = { text: string; error?: boolean }
@@ -12,7 +14,8 @@ function InvoiceOptions({ invoices }: { invoices: Invoice[] }) {
   ))
 }
 
-export function PaymentWorkbench() {
+export function PaymentWorkbench({ staff, onSignOut }: { staff: Staff; onSignOut: () => void }) {
+  const canWrite = staff.role === 'receptionist'
   const [records, setRecords] = useState<Records | null>(null)
   const [refresh, setRefresh] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -26,6 +29,12 @@ export function PaymentWorkbench() {
   const [provider, setProvider] = useState('')
   const [amount, setAmount] = useState('')
   const [importInvoice, setImportInvoice] = useState('')
+  const [historyPayment, setHistoryPayment] = useState<string | null>(null)
+  const historyTrigger = useRef<HTMLButtonElement | null>(null)
+  const mounted = useRef(true)
+  const mutation = useRef<AbortController | null>(null)
+
+  useEffect(() => () => { mounted.current = false; mutation.current?.abort() }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -35,7 +44,7 @@ export function PaymentWorkbench() {
     setReadError(false)
     loadRecords(controller.signal)
       .then(next => { if (active) setRecords(next) })
-      .catch(() => { if (active) setReadError(true) })
+      .catch(error => { if (active && !(error instanceof SessionEnded)) setReadError(true) })
       .finally(() => {
         window.clearTimeout(timeout)
         if (active) setLoading(false)
@@ -62,12 +71,15 @@ export function PaymentWorkbench() {
   }
 
   async function submit(path: string, body: object, matching: boolean) {
-    if (saving.current) return
+    if (saving.current || !canWrite) return
     saving.current = true
+    const controller = new AbortController()
+    mutation.current = controller
     setBusy(true)
     setFeedback({ text: '' })
     try {
-      const receipt = await savePayment(path, body)
+      const receipt = await savePayment(path, body, AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]))
+      if (!mounted.current) return
       if (!receipt.ok) {
         setFeedback({ text: receipt.message, error: true })
         return
@@ -79,12 +91,15 @@ export function PaymentWorkbench() {
         : 'Awaiting an invoice match.'
       setFeedback({ text: `${action} ${payment.providerReference}. ${detail}` })
       if (matching) finishMatch()
+      setHistoryPayment(null)
       refreshRecords()
-    } catch {
-      setFeedback({ text: 'The service could not confirm the result. Refresh the records before retrying with the same details.', error: true })
+    } catch (error) {
+      if (mounted.current && !(error instanceof SessionEnded)) {
+        setFeedback({ text: 'The service could not confirm the result. Refresh the records before retrying with the same details.', error: true })
+      }
     } finally {
       saving.current = false
-      setBusy(false)
+      if (mounted.current) setBusy(false)
     }
   }
 
@@ -117,15 +132,21 @@ export function PaymentWorkbench() {
 
   return (
     <main className="shell billing" id="main-content">
+      <div className="staff-banner">
+        <p><strong>{staff.displayName}</strong><span>{staff.username} · {canWrite ? 'Receptionist' : 'Reviewer'}</span></p>
+        <button type="button" className="secondary small" onClick={onSignOut}>Sign out</button>
+      </div>
       <div className="page-top">
         <div>
-          <h1>Payments</h1>
+          <h1 tabIndex={-1}>Payments</h1>
           <p className="intro">Use fictional payment records and matching reasons to reconcile invoice balances in CAD.</p>
         </div>
         <button type="button" className="secondary" disabled={busy || loading} onClick={refreshRecords}>
           {loading ? 'Loading records…' : readError ? 'Retry loading records' : 'Refresh records'}
         </button>
       </div>
+
+      {!canWrite && <p className="readonly-note">Read-only access: you can review invoices, payments and match history. A receptionist can import or match payments.</p>}
 
       <div className="feedback" role="status" aria-atomic="true">{!feedback.error && feedback.text}</div>
       <div className="feedback error" role="alert">{feedback.error && feedback.text}</div>
@@ -137,8 +158,8 @@ export function PaymentWorkbench() {
         <div><dt>Unmatched payments</dt><dd>{records ? payments.filter(payment => payment.status === 'unmatched').length : '—'}</dd></div>
       </dl>
 
-      <div className="work-grid">
-        <section className="panel import-panel" aria-labelledby="import-heading">
+      <div className={canWrite ? 'work-grid' : 'work-grid review-grid'}>
+        {canWrite && <section className="panel import-panel" aria-labelledby="import-heading">
           <h2 id="import-heading">Import payment</h2>
           <form onSubmit={importPayment}>
             <fieldset disabled={disabled}>
@@ -156,16 +177,16 @@ export function PaymentWorkbench() {
               <button type="submit">Import payment</button>
             </fieldset>
           </form>
-        </section>
+        </section>}
 
         <section className="panel" aria-labelledby="invoices-heading">
           <h2 id="invoices-heading">Invoice balances</h2>
-          <table aria-labelledby="invoices-heading">
+          <table className="invoice-table" aria-labelledby="invoices-heading">
             <thead><tr><th scope="col">Invoice</th><th scope="col" className="number">Total</th><th scope="col" className="number">Outstanding</th></tr></thead>
             <tbody>{invoices.map(invoice => (
               <tr key={invoice.invoiceReference}>
                 <th scope="row">{invoice.invoiceReference}</th>
-                <td className="number">{money(invoice.totalCents)}</td><td className="number">{money(invoice.outstandingCents)}</td>
+                <td className="number" data-label="Total">{money(invoice.totalCents)}</td><td className="number" data-label="Outstanding">{money(invoice.outstandingCents)}</td>
               </tr>
             ))}</tbody>
           </table>
@@ -175,7 +196,7 @@ export function PaymentWorkbench() {
 
       <section className="panel register" aria-labelledby="payments-heading">
         <h2 id="payments-heading" tabIndex={-1} ref={registerHeading}>Payment register</h2>
-        {selected && <form key={selected.providerReference} className="match-form" onSubmit={matchPayment} aria-labelledby="match-heading">
+        {canWrite && selected && <form key={selected.providerReference} className="match-form" onSubmit={matchPayment} aria-labelledby="match-heading">
           <h3 id="match-heading">Match {selected.providerReference}</h3>
           <p>Select an invoice for the {money(selected.amountCents)} payment.</p>
           <fieldset disabled={disabled}>
@@ -191,6 +212,10 @@ export function PaymentWorkbench() {
             <div className="actions"><button type="submit">Confirm match</button><button type="button" className="secondary" onClick={finishMatch}>Cancel</button></div>
           </fieldset>
         </form>}
+        {historyPayment && <MatchHistory key={historyPayment} providerReference={historyPayment} onClose={() => {
+          setHistoryPayment(null)
+          historyTrigger.current?.focus()
+        }} />}
         {payments.length > 0 ? <table className="payment-table" aria-labelledby="payments-heading">
           <thead><tr><th scope="col">Provider reference</th><th scope="col" className="number">Amount</th><th scope="col">Invoice</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead>
           <tbody>{payments.map(payment => (
@@ -199,7 +224,14 @@ export function PaymentWorkbench() {
               <td className="number" data-label="Amount">{money(payment.amountCents)}</td>
               <td data-label="Invoice">{payment.invoiceReference ?? '—'}</td>
               <td data-label="Status"><span className={payment.status === 'unmatched' ? 'pill amber' : 'pill'}>{payment.status === 'unmatched' ? 'Unmatched' : 'Applied'}</span></td>
-              <td className="row-action">{payment.status === 'unmatched' && <button type="button" disabled={disabled} className="secondary small" onClick={() => setSelectedPayment(payment.providerReference)} aria-label={`Match ${payment.providerReference}`}>Match</button>}</td>
+              <td className="row-action"><div className="row-buttons">
+                {canWrite && payment.status === 'unmatched' && <button type="button" disabled={disabled} className="secondary small" onClick={() => { setHistoryPayment(null); setSelectedPayment(payment.providerReference) }} aria-label={`Match ${payment.providerReference}`}>Match</button>}
+                <button type="button" disabled={busy || loading} className="secondary small" aria-label={`View match history ${payment.providerReference}`} onClick={event => {
+                  historyTrigger.current = event.currentTarget
+                  setSelectedPayment(null)
+                  setHistoryPayment(payment.providerReference)
+                }}>View match history</button>
+              </div></td>
             </tr>
           ))}</tbody>
         </table> : <p className="empty">{records ? 'No payments imported yet.' : loading ? 'Loading payments…' : 'Payment register unavailable.'}</p>}

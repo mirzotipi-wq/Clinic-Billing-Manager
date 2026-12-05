@@ -1,0 +1,14 @@
+{
+  "result": "The staff HTTP boundary remains passing and development bootstrap behavior now has targeted evidence for safe initial provisioning and preservation of existing staff changes. Hosted SQL upgrade and live browser evidence remain pending delivery.",
+  "changes": [
+    "Agent06 added StaffBootstrapTests.cs with11 cases proving password hashes and fictional identities, create-only repeated startup preserving changed password hash/role/name/enabled state, explicit opt-in, Development-only provisioning, invalid secret rejection and no partial provisioning on a conflicting second identity.",
+    "Agent10 remains the planned contributor for live browser-to-SQL staff matching and isolated real SQL upgrade tests. Agent11 delivery implementation is planned for Compose/CI/README/local setup; root coordinates activation, integrated verification and publication. Their live execution is not claimed by this run."
+  ],
+  "checks": [
+    "dotnet test ClinicBilling.sln --configuration Release --disable-build-servers -m:1 -nr:false -p:UseSharedCompilation=false --filter FullyQualifiedName~StaffBootstrapTests|FullyQualifiedName~StaffAuthenticationTests|FullyQualifiedName~PaymentEndpointTests passed37/37 with no build warnings. SDK10.0.404 was invoked from the session-local dotnet directory with isolated DOTNET_CLI_HOME and NUGET_PACKAGES.",
+    "Scoped git diff --check passed. python3 tools/agentflow.py check --base origin/main passed with18 valid runs. Root previously observed70 full .NET and11 Chromium checks; this run adds11 bootstrap cases without claiming a new full-suite or hosted SQL run."
+  ],
+  "learning": "Bootstrap verification must include an already-modified account and a conflict encountered after another account is staged; successful fresh provisioning alone does not prove credentials, role changes or disabled state survive startup safely.",
+  "next_role": "07-frontend",
+  "next_prompt": "Read docs/staff-access-architecture.md, web/src and the11 mocked Chromium tests. Begin run0019 before new implementation, naming Agent07 frontend verification, Agent08 keyboard/narrow-screen review as needed, continued Agent10 live browser/isolated SQL upgrade work, Agent11 Compose/CI/README/setup delivery and root integration. Verify normal staff sign-in, reviewer read-only history, logout/expiration clearing and recoverable failures through the actual web entry point. Preserve37 targeted bootstrap/auth/HTTP checks and all billing outcomes. Carry pending hosted SQL/browser evidence to quality/delivery; root coordinates final CI. The independently found trailing-slash public-health session bypass issue is reserved for Agent09 security run0021."
+}

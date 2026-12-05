@@ -1,0 +1,13 @@
+{
+  "role": "05-integrations",
+  "objective": "Exercise authenticated imports, immutable matching evidence and denied writes against the real billing API",
+  "baseline": "The Python smoke client uses anonymous urlopen requests. Run0016 added atomic match audits and authenticated endpoints; API/auth and billing/migration focused checks passed, but real SQL smoke and restart evidence need authenticated clients. Agent07 has uncommitted frontend work continuing from run0016.",
+  "plan": [
+    "Agent05 owns tests/integration/payment_smoke.py: introduce legitimate cookie/CSRF staff sessions, preserve all monetary/replay/concurrency cases, verify denied writes and immutable actor/time/reason, and persist optional restart audit evidence outside git.",
+    "Agent07 continues disjoint web/src and web/tests sign-in, role-aware workbench and match-history implementation; root continues integration verification and delivery preparation; Agent06 may correct disjoint Auth/* and HTTP tests if integration exposes issues."
+  ],
+  "acceptance": [
+    "Python smoke compiles, CLI help documents required environment and optional audit evidence, and existing final five invoice balances and six payment records are preserved.",
+    "The executable real-stack scenario asserts anonymous401, reviewer403, valid-session missing-CSRF400, anti-spoofed server identity, exact audit equality across retries/replay/restart, with live SQL execution explicitly pending until CI."
+  ]
+}

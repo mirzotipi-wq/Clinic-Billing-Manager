@@ -1,0 +1,16 @@
+{
+  "result": "Staff-access delivery is documented against a successful clean hosted checkout, with unchanged verified application behavior and traceable published history.",
+  "changes": [
+    "Added docs/verification-staff-access.md and a README link identifying Actions47475533325, published head b7e86756ecf1583daa3ddd0fb19c80e9c7c2ebe4, tested merge75700e190c2a4163c40b624f79d33ebf25fde955 and their shared tree c566bab4eba9a581465f130755e30856a09f6ba8. The evidence separates mocked interaction checks from actual SQL/browser execution and retains local-demo limitations.",
+    "Updated docs/payment-import.md with authenticated staff reads, receptionist-only writes, antiforgery error outcomes, the protected audit endpoint and atomic original-attribution semantics; monetary inputs and existing billing outcomes are unchanged.",
+    "Root contributed docs/commit-provenance.json with 30 ordered local-to-published commit mappings through delivery prework, preserving resolution of immutable historical references and separate before-work commits."
+  ],
+  "checks": [
+    "Delivery reread the GitHub workflow, all four successful jobs and actual log summaries: 25 Python tests; API build zero warnings/errors with88 passed and1 deliberate SQL skip;14 mocked browser checks; dedicated real SQL test1 passed0 skipped; real browser1 passed. Staff concurrency, denied writes, restart verification of five balances/six payments/exact audit and log privacy steps all succeeded.",
+    "GitHub Git-data reads confirmed published head b7e86756ecf1583daa3ddd0fb19c80e9c7c2ebe4 and tested merge75700e190c2a4163c40b624f79d33ebf25fde955 have the same reviewed tree c566bab4eba9a581465f130755e30856a09f6ba8. Application, tests, tools, deployment, Compose and CI paths have no subsequent changes.",
+    "Documentation link targets resolve, git diff --check passes, and all30 unique provenance mappings match the ordered local history through the documented boundary. agentflow.py check --base origin/main validates23 runs. Fresh-start and retained-volume README instructions were checked against setup and bootstrap code; no additional local Docker execution is claimed."
+  ],
+  "learning": "Delivery evidence should name the exact tested source and distinguish a deliberately skipped dependency test from its separate real execution. A content-checked commit map preserves historical handoff references when publication changes commit metadata.",
+  "next_role": "12-retrospective",
+  "next_prompt": "Begin run0024, read the run0012 improvement and runs0022/0023 plus docs/verification-staff-access.md. Record the measured zero-to-one passing live staff-attribution scenario with all original billing outcomes preserved; retain the real SQL upgrade/rollback and browser gates. Mark staff access complete in the roadmap and define one concrete next invoice-creation outcome with an owner and measurable acceptance, without changing the verified runtime in this retrospective. Use canonical published revisions/workflow URLs or run numbers; docs/commit-provenance.json resolves earlier local commit citations. Coordinate root final publication and preserve immutable prior records."
+}

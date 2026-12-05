@@ -1,0 +1,16 @@
+{
+  "result": "Manual matching now inserts immutable staff evidence in the allocation transaction and exposes historical audit categories without changing billing receipts; integrated migration and billing checks pass, with live SQL verification handed forward.",
+  "changes": [
+    "Agent04 added server-only MatchActor, GetAuditAsync and atomic MatchAudit insertion in PaymentService/PaymentContracts; exact retries return before insertion, and existing legacy matches remain unattributed. Commit942ca07.",
+    "Agent04 added read-semantic tests for absent, unmatched, provider-directed, legacy and attributed history; a saved staff name remains stable after account display changes. A JSON contract test shows submitted actor/time fields cannot enter MatchPaymentRequest.",
+    "Parallel Agent06 delivered cookie authentication, staff bootstrap, authorization, antiforgery, protected HTTP contracts and HTTP tests; root wired Program.cs. Integrated in commit706eb64. Agent07 frontend files remain in progress and continue under the next plan."
+  ],
+  "checks": [
+    "With task-local DOTNET_CLI_HOME/NUGET_PACKAGES and DOTNET_EnableDiagnostics=0: dotnet test ClinicBilling.sln --configuration Release --disable-build-servers -m:1 -nr:false -p:UseSharedCompilation=false --filter FullyQualifiedName~BillingMigrationTests|FullyQualifiedName~PaymentContractTests|FullyQualifiedName~PaymentAuditTests passed39/39; includes SQL Server snapshot parity, generated migration checks, append-only guards and audit read contracts.",
+    "Agent06 reported focused StaffAuthenticationTests|PaymentEndpointTests passed26/26 using real cookie authentication and a scoped in-memory account store. SQL Server locking/transaction behavior is not proved by those tests or the audit-read tests.",
+    "Scoped git diff --check passed; python3 tools/agentflow.py check --base origin/main passed with run0016 open. Initial unrestricted parallel MSBuild attempt failed on named-pipe permissions; the documented single-process command compiled and ran successfully."
+  ],
+  "learning": "A single left-join audit read distinguishes legacy from unmatched/provider-directed allocations without fabricating historical data. The original exact-match early return is the critical boundary that keeps the first decision unchanged on retries; real SQL concurrent and restart checks remain necessary.",
+  "next_role": "05-integrations",
+  "next_prompt": "Read docs/staff-access-architecture.md, PaymentService.cs and tests/integration/payment_smoke.py. Commit a before plan naming Agent05 authenticated import/replay smoke work, Agent07 continued web/src and web/tests, root integration/verification and any Agent06 API corrections before further edits. Update smoke clients to obtain CSRF and real staff sessions; preserve all five billing cases plus concurrency/restart, assert actor/UTC/reason and original-audit equality on retry/import replay, and prove anonymous/reviewer writes leave state unchanged. Carry pending clean/existing SQL migration and browser-to-database attribution evidence to quality/delivery. Root and API must keep existing26 HTTP and39 billing/migration checks green."
+}

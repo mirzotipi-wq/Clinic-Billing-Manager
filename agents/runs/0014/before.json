@@ -1,0 +1,12 @@
+{
+  "role": "02-architecture",
+  "objective": "Set the staff authentication, authorization and immutable match evidence implementation contract.",
+  "baseline": "Run0013 defines staff-attributed matching. Billing currently has anonymous endpoints and a reason-only manual match; existing payment DTO and all replay expectations must remain compatible. StaffUser and MatchAudit are not implemented.",
+  "plan": [
+    "Agent02 architecture will document exact entities, bootstrap settings, HTTP requests, cookie and antiforgery handling, replay behavior, file ownership and acceptance evidence in docs/staff-access-architecture.md; Agent03 remains a read-only schema adviser until the handoff."
+  ],
+  "acceptance": [
+    "A permitted and rejected match can be traced through server authentication, authorization, validation, SQL transaction and audit read without trusting a browser actor.",
+    "Data, billing, API, frontend and delivery can implement from fixed field names, endpoint shapes and configuration keys while preserving the current PaymentView shape."
+  ]
+}

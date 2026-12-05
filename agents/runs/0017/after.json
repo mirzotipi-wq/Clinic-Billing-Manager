@@ -1,0 +1,17 @@
+{
+  "result": "The real-stack smoke scenario now signs in as individual staff and checks permissions, request protection, atomic match attribution, concurrent replay and exact restart evidence while preserving original billing fixtures; live SQL execution is pending delivery CI.",
+  "changes": [
+    "Agent05 added independent cookie-backed staff sessions and CSRF renewal to tests/integration/payment_smoke.py, preserving all five invoice outcomes, six final payment records, concurrent imports, conflicts and rollback checks.",
+    "Agent05 added anonymous401/reviewer403/missing-or-invalid-CSRF400 unchanged-state checks, concurrent identical manual matches with spoofed actor/time inputs, original-audit equality on retry/import replay, reviewer history access and logout. Optional --audit-evidence outside the repository saves the exact original audit for restart comparison.",
+    "Parallel Agent07 committed c34f08a: sign-in, role-aware workbench, match history and session recovery across web/src and web/tests; root continued integrated verification."
+  ],
+  "checks": [
+    "python3 -m py_compile tests/integration/payment_smoke.py passed; --help documents the two required fictional credential environment variables and optional temporary audit evidence path; scoped git diff --check passed.",
+    "Direct audit-verifier checks rejected incorrect actor, reason, out-of-interval time and non-UTC offset; cloned competing clients use separate cookie jars. These are helper checks, not live SQL evidence.",
+    "Agent07 reported npm build/typecheck and11 Chromium tests passed, preserving the original5 and adding signin/reviewer/history/expiry/CSRF/logout recovery coverage. Root reported the full .NET suite passed70/70.",
+    "python3 tools/agentflow.py check --base origin/main passed with run0017 open. No SQL Server instance is available in this local environment; run the script against the disposable Compose stack in CI before accepting the milestone."
+  ],
+  "learning": "Concurrency evidence must use real authenticated sessions without serializing the competing requests; separate copied cookie jars preserve both request protection and simultaneous database work. A persisted snapshot is needed to prove the original timestamp survives restart exactly.",
+  "next_role": "06-api",
+  "next_prompt": "Read docs/staff-access-architecture.md, Auth/*, PaymentEndpoints.cs and the updated payment_smoke.py. Begin run0018 before new implementation, naming Agent06 HTTP review/fixes, root integration, Agent10 real-browser acceptance and Agent11 Compose/CI/README/upgrade work as disjoint contributors. Preserve70 passing .NET and11 browser checks. Wire CLINIC_RECEPTIONIST_PASSWORD and CLINIC_REVIEWER_PASSWORD into Development-only bootstrap. CI must run python3 tests/integration/payment_smoke.py --audit-evidence \"$RUNNER_TEMP/staff-audit.json\", restart API, then run --verify-persisted with the same path; require clean/existing-database migrations and real browser staff matching/reviewer denial evidence. Check request error precedence, cache/cookie/privacy semantics and carry pending hosted SQL results to quality/delivery."
+}

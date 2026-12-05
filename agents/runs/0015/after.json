@@ -1,0 +1,17 @@
+{
+  "result": "StaffUser and append-only MatchAudit persistence are implemented with an additive SQL Server migration; integrated compilation awaits the next billing contract implementation.",
+  "changes": [
+    "Agent03 added required StaffUser fields, unique normalized usernames and allowed-role checks; no credential data is seeded.",
+    "Agent03 added one audit per payment with invoice/staff foreign keys, UTC timestamp and required-text constraints; updates and deletion are rejected in synchronous and asynchronous tracked save paths.",
+    "Agent03 preserved InitialBilling and existing payments, added a frozen StaffAccess target model/snapshot, and added migration preservation plus eight audit rewrite regression cases.",
+    "Agent06 delivered in-progress Auth sources and protected endpoints; root added in-progress Program.cs wiring. Their uncommitted disjoint work continues under the next owner plan and is not represented as verified complete here."
+  ],
+  "checks": [
+    "git diff --check passed before committing data changes as 01bafce.",
+    "DOTNET_CLI_HOME=/workspace/scratch/6b4737d8a95b/dotnet-home NUGET_PACKAGES=/workspace/scratch/6b4737d8a95b/nuget DOTNET_EnableDiagnostics=0 /workspace/scratch/6b4737d8a95b/dotnet/dotnet test tests/ClinicBilling.Api.Tests/ClinicBilling.Api.Tests.csproj --configuration Release --filter FullyQualifiedName~BillingMigrationTests --no-restore --disable-build-servers -m:1 -nr:false -p:UseSharedCompilation=false reached compilation and stopped on missing MatchActor/GetAuditAsync referenced by in-progress endpoints. The next billing run must provide these then rerun; no tests passed in this invocation.",
+    "Actual clean/legacy SQL Server migration application remains pending the delivery stack gate; this run implements and statically inspects the additive migration only."
+  ],
+  "learning": "A frozen migration can add actor history without inventing historic identities. Parallel endpoint edits can temporarily depend on the next billing run, so pending compilation must be stated and rerun after integration.",
+  "next_role": "04-billing",
+  "next_prompt": "Read docs/staff-access-architecture.md, Data/StaffUser.cs, Data/MatchAudit.cs and PaymentService.cs. Begin a before plan naming continued Agent06 Auth/HTTP tests and root Program wiring before further parallel edits. Implement MatchActor, GetAuditAsync and atomic one-time audit insertion under the existing payment/invoice transaction; exact retries retain original audit and legacy matches stay legacy. Run the pending BillingMigrationTests and billing/API suite after resolving endpoint symbols; prove snapshot parity, then hand import/replay regressions to role05."
+}

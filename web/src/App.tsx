@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { ServiceHealth } from './ServiceHealth'
-import { PaymentWorkbench } from './PaymentWorkbench'
+import { StaffWorkspace } from './StaffWorkspace'
 
 export function App() {
   const health = window.location.pathname.replace(/\/$/, '') === '/health'
@@ -19,7 +19,7 @@ export function App() {
           </nav>
         </div>
       </header>
-      {health ? <ServiceHealth /> : <PaymentWorkbench />}
+      {health ? <ServiceHealth /> : <StaffWorkspace />}
     </>
   )
 }

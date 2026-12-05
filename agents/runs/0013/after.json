@@ -1,0 +1,15 @@
+{
+  "result": "The staff-attributed matching milestone now defines the receptionist and reviewer user outcome, API access expectations, immutable match evidence, migration compatibility and one measurable live acceptance gate.",
+  "changes": [
+    "docs/staff-access.md defines individual fictional staff sign-in, the read/write permission matrix, atomic actor/time/reason persistence, replay invariants, legacy attribution behavior and a complete acceptance scenario.",
+    "docs/roadmap.md identifies staff-attributed matching as the active milestone while preserving all five original billing acceptance examples.",
+    "Agent02 architecture supplied read-only advice on persistent identity, cookie sessions, antiforgery and immutable transactional matching evidence; those implementation choices are explicitly handed to architecture. Agent03 data was reserved as a read-only adviser and made no product-file changes."
+  ],
+  "checks": [
+    "git diff --check passed. python3 tools/agentflow.py check passed with 13 runs. A local documentation assertion verified permission matrix,401/403,atomic attribution,legacy compatibility,live measurable gate and all five original outcomes.",
+    "Walked the documented fictional scenario against PaymentService.MatchAsync and the existing live-payment.spec.ts: preserved original import/replay and exact-match replay semantics; no runtime implementation changed in this product run."
+  ],
+  "learning": "The current code already preserves the original reason on exact-match retry. Staff attribution must preserve the first decision too, and a migration cannot reconstruct a missing historical actor or time.",
+  "next_role": "02-architecture",
+  "next_prompt": "Read docs/staff-access.md, docs/roadmap.md, PaymentService.cs and the existing tests. Settle the exact staff account bootstrap, authenticated cookie session and antiforgery contract, role policies, stable actor fields, immutable audit storage and legacy response representation. Define request/response examples and file ownership for data/billing/integrations/API/frontend. Preserve all five billing outcomes and require quality to exercise at least one real browser-to-SQL Server attribution scenario plus unauthorized unchanged-state checks. Commit a before record first; hand data an implementable compatible migration contract."
+}

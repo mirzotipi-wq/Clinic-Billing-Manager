@@ -16,6 +16,18 @@ internal sealed class PaymentService(ClinicBillingDbContext database)
     public Task<List<PaymentView>> ListPaymentsAsync(CancellationToken ct) =>
         PaymentViews(database.Payments).ToListAsync(ct);
 
+    public Task<PaymentAuditView?> GetAuditAsync(string providerReference, CancellationToken ct) =>
+        (from payment in database.Payments.AsNoTracking()
+         where payment.ProviderReference == providerReference
+         join audit in database.MatchAudits.AsNoTracking()
+             on payment.ProviderReference equals audit.ProviderReference into decisions
+         from audit in decisions.DefaultIfEmpty()
+         select new PaymentAuditView(
+             audit != null ? "attributed" : payment.MatchReason != null ? "legacy" : "not_manually_matched",
+             audit == null ? null : new MatchAuditView(audit.ProviderReference, audit.InvoiceReference,
+                 audit.ActorId, audit.ActorDisplayName, audit.MatchedAtUtc, audit.Reason)))
+        .SingleOrDefaultAsync(ct);
+
     public async Task<PaymentResult> ImportAsync(string providerReference, int amountCents,
         string? invoiceReference, CancellationToken ct)
     {
@@ -38,11 +50,11 @@ internal sealed class PaymentService(ClinicBillingDbContext database)
             AmountCents = amountCents,
             OriginalInvoiceReference = invoiceReference
         };
-        return await SavePaymentAsync(transaction, payment, invoiceReference, null, ct);
+        return await SavePaymentAsync(transaction, payment, invoiceReference, null, null, ct);
     }
 
     public async Task<PaymentResult> MatchAsync(string providerReference, string invoiceReference,
-        string reason, CancellationToken ct)
+        string reason, MatchActor actor, CancellationToken ct)
     {
         await using var transaction = await database.Database.BeginTransactionAsync(ct);
         if (!await AcquireLockAsync("payment", providerReference, ct))
@@ -60,7 +72,7 @@ internal sealed class PaymentService(ClinicBillingDbContext database)
             return new(409, Code: "already_matched");
         }
 
-        return await SavePaymentAsync(transaction, payment, invoiceReference, reason, ct);
+        return await SavePaymentAsync(transaction, payment, invoiceReference, reason, actor, ct);
     }
 
     private IQueryable<PaymentView> PaymentViews(IQueryable<Payment> payments) =>
@@ -80,7 +92,7 @@ internal sealed class PaymentService(ClinicBillingDbContext database)
     }
 
     private async Task<PaymentResult> SavePaymentAsync(IDbContextTransaction transaction, Payment payment,
-        string? invoiceReference, string? reason, CancellationToken ct)
+        string? invoiceReference, string? reason, MatchActor? actor, CancellationToken ct)
     {
         int? outstanding = null;
         if (invoiceReference != null)
@@ -104,6 +116,20 @@ internal sealed class PaymentService(ClinicBillingDbContext database)
         var isImport = reason == null;
         if (isImport)
             database.Payments.Add(payment);
+        else
+        {
+            // Allocation, balance and the first staff decision commit or roll back together.
+            // Exact retries return earlier and never replace the original actor or timestamp.
+            database.MatchAudits.Add(new MatchAudit
+            {
+                ProviderReference = payment.ProviderReference,
+                InvoiceReference = invoiceReference!,
+                ActorId = actor!.StaffId,
+                ActorDisplayName = actor.DisplayName,
+                MatchedAtUtc = DateTimeOffset.UtcNow,
+                Reason = reason!
+            });
+        }
 
         await database.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);

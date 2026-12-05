@@ -1,0 +1,15 @@
+{
+  "result": "Public health and readiness preserve their own responses for exact, case and trailing-slash routes even when a signed-in caller loses staff database configuration; protected routes still validate the current account.",
+  "changes": [
+    "Agent09 added PublicServiceProbe endpoint metadata to the two public probes and replaced path-string exclusions in cookie validation with selected-endpoint metadata. Authentication, receptionist permissions, antiforgery ordering and billing mutation behavior remain unchanged.",
+    "Expanded the real-cookie probe regression from one path to eight variants and checked protected session and payment paths after every probe. The test fixture can select an unconfigured relational provider solely to exercise the real readiness branch after fictional in-memory sign-in."
+  ],
+  "checks": [
+    "Before the implementation fix, the eight-case regression reproduced four failures: health slash variants returned503 and readiness slash variants returned the auth error body. After the fix, StaffAuthenticationTests|HealthEndpointTests passed22/22.",
+    "With task-local DOTNET_CLI_HOME/NUGET_PACKAGES and DOTNET_EnableDiagnostics=0, dotnet test ClinicBilling.sln --configuration Release --no-build --no-restore --disable-build-servers -m:1 -nr:false -p:UseSharedCompilation=false passed88, failed0, skipped1. The skipped SQL upgrade test requires CLINIC_UPGRADE_CONNECTION_STRING; hosted SQL evidence remains root and quality responsibility.",
+    "Scoped git diff --check and python3 tools/agentflow.py check --base origin/main passed. Prior run0020 recorded14/14 mocked browser checks and production web build success; no frontend files changed in this security run."
+  ],
+  "learning": "A public exception tied to a raw path can disagree with routing. Selecting explicit metadata from the resolved endpoint keeps accepted URL variants consistent while regression requests demonstrate that the exception cannot carry into protected routes.",
+  "next_role": "10-quality",
+  "next_prompt": "Begin run0022 with independent acceptance evidence review and continued root publication/CI plus any necessary quality or delivery corrections named in the plan. Inspect current88-pass API suite and the public-probe regression. Retrieve actual hosted SQL upgrade, authenticated Python smoke, restart, live staff browser and log-privacy evidence from root; bind results to the reviewed source tree and rerun affected gates on the integrated security/accessibility changes. Preserve all14 mocked browser checks and all five original billing outcomes. Do not count the locally skipped SQL test as execution. Finish with precise observed results and pass delivery a clean, reproducible reviewed checkpoint."
+}

@@ -1,0 +1,14 @@
+{
+  "role": "08-accessibility",
+  "objective": "Preserve keyboard focus through staff workflow recovery and keep invoice amounts readable at narrow widths",
+  "baseline": "Run0019 builds and passes11 browser tests. Independent Chromium probes at320px show focus returning toBODY after failed sign-in, successful sign-in/logout/expiration and successful history retry; a64-character invoice reference fragments currency cells. Other contributors have uncommitted delivery/live SQL test work that must be preserved.",
+  "plan": [
+    "Agent08 owns targeted changes in web/src/StaffWorkspace.tsx, PaymentWorkbench.tsx, MatchHistory.tsx and styles.css plus web/tests/accessibility.spec.ts: restore focus after disabled controls become available, focus explicit identity transitions without overriding initial skip-link navigation, restore history retry focus, and present mobile invoice labels and amounts clearly.",
+    "Agent10 continues web/live-tests/live-payment.spec.ts and isolated SQL Server upgrade acceptance tests. Agent11 continues Compose, CI, README, development credential setup and its workflow tests. Root coordinates verification, integration and publication; these disjoint in-progress contributions remain covered."
+  ],
+  "acceptance": [
+    "Keyboard-only failed sign-in returns to an enabled password field with an associated error; successful sign-in, logout and expiration have meaningful focused destinations while initial page navigation still begins at the skip link.",
+    "History retry completion restores its heading and closing history restores its trigger;320px layouts show64-character invoice references and maximum supported monetary amounts without horizontal overflow or split currency values.",
+    "Production web build and the existing11 browser checks plus targeted new accessibility regressions pass; source changes and actual evidence are recorded before handing off to security."
+  ]
+}

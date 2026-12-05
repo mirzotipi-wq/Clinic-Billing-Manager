@@ -1,0 +1,13 @@
+{
+  "role": "12-retrospective",
+  "objective": "Close the verified staff-attribution milestone and define one measurable invoice-creation follow-up.",
+  "baseline": "Runs0022/0023 bind all four successful CI jobs in Actions47475533325 to published source b7e86756ecf1583daa3ddd0fb19c80e9c7c2ebe4. The prior improvement has one passing live staff-attribution scenario, up from zero, with all five original billing outcomes preserved. Invoices still enter through fixtures; there is no invoice-creation endpoint or workbench form.",
+  "plan": [
+    "Agent12 will compare the run0012 measure with recorded hosted evidence, mark staff access complete in docs/roadmap.md, and give product one bounded invoice-creation outcome plus a quality-owned live acceptance measure; no runtime changes.",
+    "Root will perform final publication, CI verification and merge after the complete reviewable cycle, preserving separate prework commits and immutable historical records."
+  ],
+  "acceptance": [
+    "The retrospective names observed evidence, evaluates the previous improvement and records a valid owner plus one baseline-to-target measure for the next cycle.",
+    "The roadmap retains the original Acceptance examples anchor, marks staff matching complete and specifies creation of a fictional invoice followed by partial payment and reviewer inspection; application and test paths remain unchanged."
+  ]
+}

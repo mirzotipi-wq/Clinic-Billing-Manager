@@ -32,7 +32,11 @@ services:
       context: .
       dockerfile: deploy/api.Dockerfile
     environment:
+      ASPNETCORE_ENVIRONMENT: Development
       Billing__MigrateOnStartup: "true"
+      StaffBootstrap__Enabled: "true"
+      StaffBootstrap__ReceptionistPassword: ${CLINIC_RECEPTIONIST_PASSWORD:?Run python3 tools/setup_dev.py}
+      StaffBootstrap__ReviewerPassword: ${CLINIC_REVIEWER_PASSWORD:?Run python3 tools/setup_dev.py}
       ConnectionStrings__ClinicBilling: "Server=db;Database=ClinicBilling;User ID=sa;Password=${CLINIC_SQL_PASSWORD:?Set CLINIC_SQL_PASSWORD in .env};Encrypt=True;TrustServerCertificate=True"
     depends_on:
       db-init:
