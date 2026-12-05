@@ -108,6 +108,8 @@ GitHub Actions builds both applications, checks the handoff history and setup he
 
 The SQL upgrade test is explicitly skipped without `CLINIC_UPGRADE_CONNECTION_STRING`; CI supplies it and creates a uniquely named disposable database. The Python smoke script and live browser suite expect disposable fixtures and must not be run against a database whose records you want to keep. See [Development checks](.github/workflows/ci.yml) for the exact commands and inspect the workflow result for execution evidence.
 
+The completed staff-access milestone has [recorded delivery evidence](docs/verification-staff-access.md): all four hosted jobs passed, including 88 API tests, 14 mocked browser checks, 25 Python tests, one actual SQL upgrade test and one real browser-to-SQL staff workflow. That record identifies the tested revisions and distinguishes the ordinary API job's SQL skip from the dedicated database execution.
+
 ## Work with the agents
 
 Open [AGENTS.md](AGENTS.md) or run `python3 tools/agentflow.py next` to get the exact assignment for the next agent. The [role roster](agents/roles.json) defines the 12 responsibilities and the [run history](agents/runs) contains the committed before and after records. The [contributor guide](CONTRIBUTING.md) covers development and review.
