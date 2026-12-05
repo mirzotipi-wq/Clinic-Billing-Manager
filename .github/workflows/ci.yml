@@ -72,8 +72,14 @@ jobs:
       - name: Start the development stack
         run: |
           export CLINIC_SQL_PASSWORD="Ci1_$(openssl rand -hex 20)"
+          export CLINIC_RECEPTIONIST_PASSWORD="Ci1_$(openssl rand -hex 20)"
+          export CLINIC_REVIEWER_PASSWORD="Ci1_$(openssl rand -hex 20)"
           echo "::add-mask::$CLINIC_SQL_PASSWORD"
+          echo "::add-mask::$CLINIC_RECEPTIONIST_PASSWORD"
+          echo "::add-mask::$CLINIC_REVIEWER_PASSWORD"
           echo "CLINIC_SQL_PASSWORD=$CLINIC_SQL_PASSWORD" >> "$GITHUB_ENV"
+          echo "CLINIC_RECEPTIONIST_PASSWORD=$CLINIC_RECEPTIONIST_PASSWORD" >> "$GITHUB_ENV"
+          echo "CLINIC_REVIEWER_PASSWORD=$CLINIC_REVIEWER_PASSWORD" >> "$GITHUB_ENV"
           docker compose up --build -d
       - name: Verify the delivered web page and API through the web origin
         run: |
@@ -81,29 +87,37 @@ jobs:
           grep -Fq 'Clinic Billing Manager' "$RUNNER_TEMP/clinic-index.html"
           curl -fsS --retry 45 --retry-all-errors --retry-delay 2 http://127.0.0.1:5173/api/health | jq -e '.status == "ok"'
           curl -fsS --retry 45 --retry-all-errors --retry-delay 2 http://127.0.0.1:5173/api/ready | jq -e '.status == "ready"'
-      - name: Exercise imports, retries and competing allocations on a clean database
-        run: python3 tests/integration/payment_smoke.py
-      - name: Reopen the migrated database and check its stored balances
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Upgrade a legacy billing database and verify preserved matching evidence
+        run: |
+          export CLINIC_UPGRADE_CONNECTION_STRING="Server=127.0.0.1,1433;Database=master;User ID=sa;Password=$CLINIC_SQL_PASSWORD;Encrypt=True;TrustServerCertificate=True"
+          echo "::add-mask::$CLINIC_UPGRADE_CONNECTION_STRING"
+          dotnet test ClinicBilling.sln --configuration Release --filter FullyQualifiedName~SqlServerUpgradeTests
+      - name: Exercise staff permissions, matching evidence and concurrent payments
+        run: python3 tests/integration/payment_smoke.py --audit-evidence "$RUNNER_TEMP/staff-audit.json"
+      - name: Reopen the migrated database and check stored balances and original attribution
         run: |
           docker compose restart api
           curl -fsS --retry 45 --retry-all-errors --retry-delay 2 http://127.0.0.1:5173/api/ready | jq -e '.status == "ready"'
-          python3 tests/integration/payment_smoke.py --verify-persisted
+          python3 tests/integration/payment_smoke.py --verify-persisted --audit-evidence "$RUNNER_TEMP/staff-audit.json"
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - name: Import and replay a payment in Chromium against the running stack
+      - name: Sign in, match and review staff evidence in Chromium against SQL Server
         working-directory: web
         run: |
           npm ci
           npx playwright install --with-deps chromium
           CLINIC_LIVE_STACK=1 npm run test:e2e
-      - name: Check routine access logs omit match references and reasons
+      - name: Check routine access logs omit matching details and configured passwords
         run: |
           docker compose logs --no-color api web > "$RUNNER_TEMP/billing-access.log"
-          if grep -Fq -e 'PAY-D' -e 'Fictional receipt confirms invoice B' "$RUNNER_TEMP/billing-access.log"; then
-            echo "Fictional payment details appeared in a service log"
+          if grep -Fq -e 'PAY-D' -e 'Fictional receipt confirms invoice B' -e "$CLINIC_SQL_PASSWORD" -e "$CLINIC_RECEPTIONIST_PASSWORD" -e "$CLINIC_REVIEWER_PASSWORD" "$RUNNER_TEMP/billing-access.log"; then
+            echo "Fictional billing details or configured credentials appeared in a service log"
             exit 1
           fi
       - if: failure()
