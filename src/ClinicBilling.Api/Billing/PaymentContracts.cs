@@ -9,6 +9,15 @@ internal sealed record PaymentView(
 
 internal sealed record PaymentResult(int StatusCode, PaymentView? Payment = null, string? Code = null);
 
+// This value is constructed from the validated server session, never from a request body.
+internal sealed record MatchActor(string StaffId, string DisplayName);
+
+internal sealed record MatchAuditView(
+    string ProviderReference, string InvoiceReference, string ActorId, string ActorDisplayName,
+    DateTimeOffset MatchedAtUtc, string Reason);
+
+internal sealed record PaymentAuditView(string Status, MatchAuditView? Audit);
+
 internal static class PaymentInput
 {
     public static string? NormalizeReference(string? value)

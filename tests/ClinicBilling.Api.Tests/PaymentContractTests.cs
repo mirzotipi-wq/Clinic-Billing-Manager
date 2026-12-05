@@ -67,4 +67,22 @@ public sealed class PaymentContractTests
         Assert.False((request with { Reason = "  " }).TryNormalize(out _));
         Assert.False((request with { InvoiceReference = null }).TryNormalize(out _));
     }
+
+    [Fact]
+    public void MatchRequestDoesNotAcceptClientAttributionOrDecisionTime()
+    {
+        const string json = """
+            {"invoiceReference":"INV-075-B","reason":"Verified receipt",
+             "actor":{"staffId":"forged-staff","displayName":"Forged person"},
+             "actorId":"forged-staff","actorDisplayName":"Forged person",
+             "matchedAtUtc":"2000-01-01T00:00:00Z"}
+            """;
+
+        var request = JsonSerializer.Deserialize<MatchPaymentRequest>(json, JsonSerializerOptions.Web);
+
+        Assert.Equal(new MatchPaymentRequest("INV-075-B", "Verified receipt"), request);
+        using var serialized = JsonDocument.Parse(JsonSerializer.Serialize(request, JsonSerializerOptions.Web));
+        Assert.Equal(new[] { "invoiceReference", "reason" },
+            serialized.RootElement.EnumerateObject().Select(field => field.Name));
+    }
 }
