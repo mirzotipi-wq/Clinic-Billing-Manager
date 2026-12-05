@@ -1,0 +1,11 @@
+{
+  "role": "12-retrospective",
+  "objective": "Review the first billing milestone and set the next handoff",
+  "baseline": "The five roadmap cases and two browser workflows passed in hosted SQL Server and Chromium. The local demo has no staff identity or per-user audit history.",
+  "plan": [
+    "Review the original intent and the improvement from the independent browser/SQL comparison. Quantify verification gained and identify a single next acceptance measure."
+  ],
+  "acceptance": [
+    "Document actual outcomes, an owner, the observed baseline and a measurable next goal for the product owner."
+  ]
+}
