@@ -1,0 +1,14 @@
+{
+  "role": "06-api",
+  "objective": "Verify staff bootstrap boundaries and complete reviewable HTTP delivery contracts for the attributed matching milestone.",
+  "baseline": "Run0017 closed at fd202f4. Staff cookie authentication, permissions, antiforgery and audit endpoints are implemented; root reported70 passing .NET tests and11 passing Chromium tests. Bootstrap create-only and configuration failure behavior lacks targeted tests. Real SQL/browser evidence and Compose credential wiring remain pending.",
+  "plan": [
+    "Agent06 owns targeted bootstrap and HTTP review tests plus bounded fixes for reproduced failures; preserve prior billing and auth contracts. Leave the independently identified trailing-slash health bypass issue for Agent09 review.",
+    "Agent10 contributes web/live-tests real sign-in and attributed match/reviewer denial acceptance plus isolated SqlServerUpgradeTests against a disposable real SQL database; no overlap with Agent06 test files.",
+    "Agent11 contributes Compose/CI/README and local setup tooling for independently configured staff secrets and a reproducible clean and upgraded stack; root owns integrated verification and publication."
+  ],
+  "acceptance": [
+    "Targeted tests prove bootstrap creates hashed fictional accounts only in Development, preserves existing hash/role/name/enabled state, and rejects invalid configuration without creating accounts.",
+    "Existing HTTP authentication, permission, CSRF and error-contract tests remain passing. The run records exact observed checks and explicitly carries pending hosted SQL/browser verification to delivery."
+  ]
+}
