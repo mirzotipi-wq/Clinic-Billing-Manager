@@ -1,0 +1,11 @@
+{
+  "role": "09-security",
+  "objective": "Reduce exposure from the local fictional billing workbench",
+  "baseline": "Normal response records omit match reasons; standard access logs can still include the provider reference embedded in a match URL. Compose port bindings are local.",
+  "plan": [
+    "Security adjusts routine nginx and API request logging, clarifies fictional use in the form and verifies existing same-origin JSON behavior. Quality prepares the disposable live SQL acceptance script for the next run."
+  ],
+  "acceptance": [
+    "Routine access logs omit the payment URL identifier; the UI tells staff to use fictional records and tests cover unsupported browser form requests and cross-origin preflight."
+  ]
+}
